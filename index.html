@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#163453">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>My Garage</title>
+
+<style>
+* { box-sizing: border-box; }
+:root {
+  --bg: #eef2f7;
+  --card: #ffffff;
+  --text: #172b40;
+  --border: #b7c3cf;
+  --blue: #1766ad;
+}
+body.dark {
+  --bg: #111827;
+  --card: #202d3b;
+  --text: #edf3fa;
+  --border: #586779;
+}
+@media (prefers-color-scheme: dark) {
+  body.auto {
+    --bg: #111827;
+    --card: #202d3b;
+    --text: #edf3fa;
+    --border: #586779;
+  }
+}
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+header {
+  background: #163453;
+  color: white;
+  padding: 20px;
+  padding-top: max(20px, env(safe-area-inset-top));
+}
+header h1 { margin: 0 0 7px; }
+main {
+  max-width: 800px;
+  margin: auto;
+  padding: 15px 15px 110px;
+}
+.card {
+  background: var(--card);
+  padding: 16px;
+  border-radius: 16px;
+  margin-bottom: 14px;
+  overflow-wrap: anywhere;
+}
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  background: var(--card);
+  padding: 7px 0 max(10px, env(safe-area-inset-bottom));
+  box-shadow: 0 -2px 12px #0002;
+}
+nav button {
+  flex: 1;
+  background: transparent;
+  color: var(--text);
+  font-size: 10px;
+  padding: 7px 0;
+}
+nav button span {
+  display: block;
+  font-size: 22px;
+  margin-bottom: 4px;
+}
+nav button.active {
+  color: #2789db;
+  font-weight: bold;
+}
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  margin: 6px 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 16px;
+}
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+}
+button {
+  background: var(--blue);
+  color: white;
+  border: 0;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 15px;
+  margin: 4px 0;
+  cursor: pointer;
+}
+button:focus-visible {
+  outline: 3px solid #70b7ff;
+}
+.primary { width: 100%; }
+.danger { background: #b83d3d; }
+.secondary { background: #64748b; }
+.vehicle-photo {
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+  border-radius: 14px;
+}
+.thumbnail {
+  max-width: 100%;
+  max-height: 180px;
+  border-radius: 9px;
+  margin: 5px;
+}
+.metric {
+  font-size: 26px;
+  font-weight: bold;
+  margin: 8px 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.green { color: #26965c; }
+.amber { color: #ba8500; }
+.red { color: #dc4545; }
+.muted { opacity: .75; }
+small { font-size: 12px; }
+h2, h3 { margin-top: 6px; }
+.notes { white-space: pre-wrap; }
+.record-title { font-weight: bold; font-size: 18px; }
+</style>
+</head>
+
+<body class="auto">
+
+<header>
+  <h1>My Garage</h1>
+  <div id="vehicleTitle">Personal Vehicle Manager</div>
+</header>
+
+<main id="content">Loading...</main>
+<nav id="navigation"></nav>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+const uid = () =>
+  Date.now().toString(36) +
+  Math.random().toString(36).slice(2);
+
+const today = () => {
+  const d = new Date();
+  return [
+    d.getFullYear(),
+    String(d.getMonth()+1).padStart(2,"0"),
+    String(d.getDate()).padStart(2,"0")
+  ].join("-");
+};
+
+const esc = value =>
+  String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
+
+const money = value =>
+  new Intl.NumberFormat("en-CA", {
+    style:"currency",
+    currency:"CAD"
+  }).format(Number(value)||0);
+
+const categories = [
+  "Engine oil and filter",
+  "Engine air filter",
+  "Cabin air filter",
+  "Transmission fluid",
+  "Transfer case fluid",
+  "Front differential fluid",
+  "Rear differential fluid",
+  "Front and rear differential fluids",
+  "Coolant",
+  "Spark plugs",
+  "Brake fluid",
+  "Brake pads and rotors",
+  "Brake booster and master cylinder",
+  "Power steering fluid",
+  "Battery",
+  "Drive belt",
+  "Tire rotation",
+  "Seasonal tire change",
+  "Wheel alignment",
+  "Water pump",
+  "Suspension",
+  "Other"
+];
+
+const careCategories = [
+  "Car Wash",
+  "Ceramic Coating",
+  "Glass Care",
+  "Interior Care"
+];
+
+const tabs = [
+  ["Home","🏠"],
+  ["Garage","🚙"],
+  ["Maintenance","🔧"],
+  ["Fuel","⛽"],
+  ["Care","✨"],
+  ["Settings","⚙️"]
+];
+
+let state = {
+  vehicles: [],
+  selected: "",
+  records: [],
+  reminders: [],
+  theme: "auto"
+};
+
+let db;
+let tab = "Home";
+let editing = null;
+
+function openDatabase() {
+  return new Promise((resolve,reject) => {
+    const request =
+      indexedDB.open("MyGaragePrivateDB",1);
+
+    request.onupgradeneeded = () => {
+      request.result.createObjectStore("storage");
+    };
+
+    request.onerror = reject;
+
+    request.onsuccess = () => {
+      db = request.result;
+
+      const get = db.transaction("storage")
+        .objectStore("storage").get("state");
+
+      get.onsuccess = () => {
+        if(get.result) state = get.result;
+        resolve();
+      };
+
+      get.onerror = reject;
+    };
+  });
+}
+
+function save() {
+  return new Promise((resolve,reject) => {
+    const transaction =
+      db.transaction("storage","readwrite");
+
+    transaction.objectStore("storage")
+      .put(state,"state");
+
+    transaction.oncomplete = resolve;
+    transaction.onerror = reject;
+    transaction.onabort = reject;
+  });
+}
+
+async function commit() {
+  try {
+    await save();
+    editing = null;
+    render();
+  } catch(error) {
+    alert("Unable to save. Export a backup before closing.");
+  }
+}
+
+function vehicle() {
+  return state.vehicles.find(
+    v => v.id === state.selected
+  ) || state.vehicles[0];
+}
+
+function records() {
+  const v = vehicle();
+  return v ? state.records.filter(
+    r => r.vehicle === v.id
+  ) : [];
+}
+
+function sorted(items) {
+  return [...items].sort((a,b) =>
+    b.date.localeCompare(a.date) ||
+    Number(b.km||0)-Number(a.km||0)
+  );
+}
+
+function total(items) {
+  return items.reduce(
+    (sum,r) => sum+(Number(r.cost)||0),0
+  );
+}
+
+function imageOK(value) {
+  return typeof value === "string" &&
+    /^data:image\/(jpeg|png|webp);base64,/.test(value);
+}
+
+function photos(items=[]) {
+  return items.filter(imageOK).map(src =>
+    `<img class="thumbnail" src="${esc(src)}">`
+  ).join("");
+}
+
+function readPhoto(file) {
+  return new Promise((resolve,reject) => {
+    const reader = new FileReader();
+
+    reader.onerror = reject;
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = reject;
+
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const scale = Math.min(
+          1,1400/Math.max(img.width,img.height)
+        );
+
+        canvas.width = img.width*scale;
+        canvas.height = img.height*scale;
+
+        canvas.getContext("2d").drawImage(
+          img,0,0,canvas.width,canvas.height
+        );
+
+        resolve(canvas.toDataURL("image/jpeg",0.82));
+      };
+
+      img.src = reader.result;
+    };
+
+    reader.readAsDataURL(file);
+  });
+}
+
+function field(name,label,type="text",value="",extra="") {
+  return `<label>${label}
+    <input type="${type}" name="${name}"
+    value="${esc(value)}" ${extra}>
+  </label>`;
+}
+
+function select(name,label,options,value) {
+  return `<label>${label}
+    <select name="${name}">
+    ${options.map(option =>
+      `<option ${option===value?"selected":""}>
+      ${esc(option)}</option>`
+    ).join("")}
+    </select>
+  </label>`;
+}
+
+function notes(value="") {
+  return `<label>Notes
+    <textarea name="notes">${esc(value)}</textarea>
+  </label>`;
+}
+
+function addMonths(date,months) {
+  const d = new Date(date+"T12:00:00");
+  const day = d.getDate();
+
+  d.setDate(1);
+  d.setMonth(d.getMonth()+Number(months));
+
+  const last = new Date(
+    d.getFullYear(),d.getMonth()+1,0
+  ).getDate();
+
+  d.setDate(Math.min(day,last));
+
+  return [
+    d.getFullYear(),
+    String(d.getMonth()+1).padStart(2,"0"),
+    String(d.getDate()).padStart(2,"0")
+  ].join("-");
+}
+
+function status(date,km) {
+  const days = date
+    ? Math.ceil(
+        (new Date(date+"T12:00:00")-
+        new Date(today()+"T12:00:00"))/86400000
+      )
+    : Infinity;
+
+  const left = km!=="" && km!=null
+    ? Number(km)-vehicle().km
+    : Infinity;
+
+  if(days===Infinity && left===Infinity)
+    return ["Not scheduled","muted"];
+
+  if(days<=0 || left<=0)
+    return ["Due or overdue","red"];
+
+  if(days<=30 || left<=500)
+    return ["Due soon","amber"];
+
+  return ["Upcoming","green"];
+}
+
+function economy() {
+  const logs = records()
+    .filter(r=>r.type==="Fuel")
+    .sort((a,b)=>a.km-b.km ||
+      a.date.localeCompare(b.date));
+
+  let baseline=null;
+  let litres=0;
+  let distance=0;
+  let consumed=0;
+  let fuelCost=0;
+  let intervalCost=0;
+
+  for(const r of logs) {
+    if(baseline!==null) {
+      litres+=Number(r.litres);
+      intervalCost+=Number(r.cost);
+    }
+
+    if(r.full==="Full") {
+      if(baseline!==null && r.km>baseline) {
+        distance+=r.km-baseline;
+        consumed+=litres;
+        fuelCost+=intervalCost;
+      }
+
+      baseline=r.km;
+      litres=0;
+      intervalCost=0;
+    }
+  }
+
+  return distance ? {
+    perKm: consumed/distance,
+    per100: consumed/distance*100,
+    costKm: fuelCost/distance
+  } : null;
+}
+
+function reminderCard(name,date,km,manualId="") {
+  const [label,color]=status(date,km);
+
+  return `<div class="card">
+    <strong>${esc(name)}</strong>
+    <p class="${color}">${label}</p>
+    <div>${date?esc(date):"No due date"}</div>
+    <div>${km!=="" && km!=null
+      ? Number(km).toLocaleString()+" km"
+      : "No due mileage"}</div>
+    ${manualId?`
+      <button data-remedit="${esc(manualId)}">Edit</button>
+      <button class="danger"
+       data-remdelete="${esc(manualId)}">Delete</button>
+    `:""}
+  </div>`;
+}
+
+function home() {
+  const v=vehicle();
+
+  if(!v) return `
+    <div class="card">
+      <h2>Welcome to My Garage</h2>
+      <p>Add your first vehicle or restore your
+      existing AutoCare backup.</p>
+      <button data-tab="Garage">Add vehicle</button>
+      <button data-tab="Settings">Restore backup</button>
+    </div>`;
+
+  const a=records();
+  const e=economy();
+  const seen=new Set();
+
+  const automatic=sorted(a)
+    .filter(r=>r.type!=="Fuel")
+    .filter(r=>{
+      const key=r.type+":"+r.category+":"+(r.custom||"");
+      if(seen.has(key)) return false;
+      seen.add(key);
+      return r.months||r.interval;
+    });
+
+  return `
+    <div class="card">
+      ${imageOK(v.photo)
+        ? `<img class="vehicle-photo" src="${esc(v.photo)}">`
+        : ""}
+      <h2>${esc(v.name)}</h2>
+      <div class="metric">${v.km.toLocaleString()} km</div>
+      <small>Current odometer</small>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <small>Recorded expenses</small>
+        <div class="metric">${money(total(a))}</div>
+      </div>
+      <div class="card">
+        <small>Fuel economy</small>
+        <div class="metric">${e?e.per100.toFixed(2):"—"}</div>
+        <small>L/100 km</small>
+      </div>
+    </div>
+
+    <h2>Maintenance reminders</h2>
+
+    ${state.reminders.filter(r=>r.vehicle===v.id)
+      .map(r=>reminderCard(r.name,r.date,r.km,r.id)).join("")}
+
+    ${automatic.map(r=>reminderCard(
+      r.custom||r.category,
+      r.months?addMonths(r.date,r.months):"",
+      r.interval?Number(r.km)+Number(r.interval):""
+    )).join("")}
+
+    <button class="primary" id="addReminder">
+      + Add reminder
+    </button>
+
+    <h2>Expenses</h2>
+
+    ${["Maintenance","Fuel","Care"].map(type=>`
+      <div class="card">
+        <strong>${type==="Care"?
+          "Exterior and Interior Care":type}</strong>
+        <p>Lifetime: ${money(total(
+          a.filter(r=>r.type===type)
+        ))}</p>
+        <p>This year: ${money(total(
+          a.filter(r=>r.type===type &&
+            r.date.slice(0,4)===today().slice(0,4))
+        ))}</p>
+        <p>This month: ${money(total(
+          a.filter(r=>r.type===type &&
+            r.date.slice(0,7)===today().slice(0,7))
+        ))}</p>
+      </div>
+    `).join("")}
+  `;
+}
+
+function garage() {
+  const v=vehicle();
+
+  return `
+    <h2>My Vehicles</h2>
+
+    ${state.vehicles.map(x=>`
+      <div class="card">
+        <strong>${esc(x.name)}</strong>
+        <p>${x.km.toLocaleString()} km</p>
+        <button data-vehicle="${esc(x.id)}">
+          ${v&&v.id===x.id?"Selected":"Select vehicle"}
+        </button>
+      </div>
+    `).join("")}
+
+    <div class="card">
+      <h3>${v?"Update vehicle":"Add vehicle"}</h3>
+
+      <form id="vehicleForm">
+        ${field("name","Vehicle name","text",
+          v?.name||"","required")}
+        ${field("km","Odometer (km)","number",
+          v?.km??0,'min="0" required')}
+
+        <label>Vehicle photo
+          <input type="file" name="photo" accept="image/*">
+        </label>
+
+        ${v&&imageOK(v.photo)?photos([v.photo]):""}
+
+        <button class="primary" type="submit">
+          Save vehicle
+        </button>
+      </form>
+
+      ${v?`<button id="newVehicle">
+        + Add another vehicle
+      </button>`:""}
+    </div>`;
+}
+
+function recordForm(type) {
+  const r=editing||{};
+  const v=vehicle();
+
+  let fields=
+    field("date","Date of service or activity",
+      "date",r.date||today(),"required")+
+    field("km","Odometer (km)","number",
+      r.km??v.km,'min="0" required');
+
+  if(type==="Fuel") {
+    fields+=
+      field("litres","Fuel purchased (litres)",
+        "number",r.litres,'min="0.01" step="0.01" required')+
+      field("price","Price per litre (CAD)",
+        "number",r.price,'min="0" step="0.001" required')+
+      select("full","Tank",["Full","Partial"],r.full)+
+      field("station","Gas station","text",r.station);
+  } else {
+    const options=type==="Care"?careCategories:categories;
+
+    fields+=
+      select("category","Category",options,r.category)+
+      field("custom","Custom service name","text",r.custom)+
+      select("method","Performed by",
+        ["Not recorded","DIY","Professional"],r.method)+
+      field("product","Product / brand","text",r.product);
+
+    if(type==="Care") {
+      fields+=
+        `<div id="washFields">
+          ${field("prewash","Pre-wash product","text",r.prewash)}
+          ${field("shampoo","Shampoo used","text",r.shampoo)}
+        </div>`;
+    } else {
+      fields+=
+        field("part","Part number","text",r.part)+
+        field("fluid","Fluid specification and quantity",
+          "text",r.fluid)+
+        field("store","Purchase location / service shop",
+          "text",r.store)+
+        field("tools","Tools used","text",r.tools)+
+        field("torque","Torque specifications",
+          "text",r.torque);
+    }
+
+    fields+=
+      field("parts","Parts or product cost (CAD)",
+        "number",r.parts,'min="0" step="0.01"')+
+      field("labour","Labour cost (CAD)",
+        "number",r.labour,'min="0" step="0.01"')+
+      field("months","Repeat after months (optional)",
+        "number",r.months,'min="1" max="240"')+
+      field("interval","Repeat after km (optional)",
+        "number",r.interval,'min="1"');
+  }
+
+  return `
+    <div class="card">
+      <h3>${editing?"Edit record":"Add record"}</h3>
+      <form id="recordForm">
+        ${fields}
+        ${notes(r.notes)}
+        <label>Receipts and photos
+          <input type="file" name="photos"
+           accept="image/*" multiple>
+        </label>
+        ${photos(r.photos)}
+        <button class="primary" type="submit">
+          Save record
+        </button>
+        ${editing?`<button type="button" id="cancelEdit">
+          Cancel</button>`:""}
+      </form>
+    </div>`;
+}
+
+function recordCard(r) {
+  return `
+    <div class="card history-record">
+      <div class="record-title">
+        ${esc(r.custom||r.category||"Fuel purchase")}
+      </div>
+
+      <p>${esc(r.date)} ·
+        ${Number(r.km).toLocaleString()} km
+      </p>
+
+      <p>${r.cost==null?
+        "Cost not recorded":money(r.cost)}</p>
+
+      ${r.type==="Fuel"?`
+        <p>${Number(r.litres)} L ·
+          ${money(r.price)}/L · ${esc(r.full)}</p>
+      `:""}
+
+      ${[
+        ["method","Performed by"],
+        ["product","Product"],
+        ["prewash","Pre-wash"],
+        ["shampoo","Shampoo"],
+        ["part","Part number"],
+        ["fluid","Fluid"],
+        ["store","Shop / supplier"],
+        ["tools","Tools"],
+        ["torque","Torque
