@@ -8,6 +8,34 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.svg">
 <title>My Garage</title>
+  <script>
+window.addEventListener("error", function(e) {
+  const box = document.getElementById("content");
+  if (box) {
+    box.textContent =
+      "Error: " + e.message +
+      " | File: " + e.filename +
+      " | Line: " + e.lineno;
+  }
+});
+
+window.addEventListener("unhandledrejection", function(e) {
+  const box = document.getElementById("content");
+  if (box) {
+    box.textContent =
+      "Startup error: " + String(e.reason);
+  }
+});
+
+window.addEventListener("load", function() {
+  setTimeout(function() {
+    const box = document.getElementById("content");
+    if (box && box.textContent.trim() === "Loading...") {
+      box.textContent = "Startup initialization timed out.";
+    }
+  }, 10000);
+});
+</script>
 <style>
 *{box-sizing:border-box}
 :root{
