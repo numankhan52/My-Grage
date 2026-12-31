@@ -410,6 +410,83 @@ function select(name,label,options,value) {
 }
 
 function notes(value="") {
+  const defaultProducts = {
+  prewash: [
+    "None",
+    "Bilt Hamber Touch-Less",
+    "Labocosmetica Primus 2.0"
+  ],
+  shampoo: [
+    "None",
+    "P&S Pearl",
+    "Armour Detail Detox",
+    "Other"
+  ]
+};
+
+function productDropdown(name,label,value) {
+  const options = [...new Set([
+    ...defaultProducts[name],
+    ...(state.products?.[name] || []),
+    ...(value ? [value] : [])
+  ])];
+
+  return `<label>${label}
+    <select name="${name}"
+      data-product="${name}">
+      ${options.map(p =>
+        `<option value="${esc(p)}"
+          ${p===(value||"None")?"selected":""}>
+          ${esc(p)}
+        </option>`
+      ).join("")}
+      <option value="__add__">
+        + Add new product
+      </option>
+    </select>
+  </label>`;
+}
+
+document.addEventListener("change",async event=>{
+  const el=event.target;
+  const name=el.dataset.product;
+
+  if(!name || el.value!=="__add__") return;
+
+  const product=prompt("Enter new product name");
+
+  if(!product?.trim() ||
+     product.trim()==="__add__") {
+    el.value="None";
+    return;
+  }
+
+  const value=product.trim();
+
+  state.products=state.products||{};
+  state.products[name]=state.products[name]||[];
+
+  if(!state.products[name].includes(value) &&
+     !defaultProducts[name].includes(value)) {
+    state.products[name].push(value);
+  }
+
+  if(!Array.from(el.options).some(
+    option=>option.value===value
+  )) {
+    const option=new Option(value,value);
+    el.add(option,el.options.length-1);
+  }
+
+  el.value=value;
+
+  try {
+    await save();
+  } catch(error) {
+    alert("Unable to save product list.");
+  }
+});
+
   return `<label>Notes
     <textarea name="notes">${esc(value)}</textarea>
   </label>`;
@@ -673,8 +750,8 @@ function recordForm(type) {
     if(type==="Care") {
       fields+=
         `<div id="washFields">
-          ${field("prewash","Pre-wash product","text",r.prewash)}
-          ${field("shampoo","Shampoo used","text",r.shampoo)}
+         ${productDropdown("prewash","Pre-wash product",r.prewash)}
+${productDropdown("shampoo","Shampoo used",r.shampoo)}
         </div>`;
     } else {
       fields+=
