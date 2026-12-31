@@ -133,6 +133,8 @@ margin:5px
 <main id="content">Loading...</main>
 <nav id="navigation"></nav>
 
+<script src="./purchases.js"></script>
+
 <script>
 "use strict";
 
@@ -490,7 +492,9 @@ field("interval","Repeat after km (optional)","number",r.interval,'min="1"');
 return `<div class="card">
 <h3>${editing?"Edit record":"Add record"}</h3>
 <form id="recordForm">
-${f}${notes(r.notes)}
+${f}
+${type==="Care"?purchaseFields(r):""}
+${notes(r.notes)}
 <label>Receipts and photos<input type="file" name="photos" accept="image/*" multiple></label>
 ${photos(r.photos)}
 <button class="primary">Save record</button>
@@ -501,7 +505,10 @@ ${editing?'<button type="button" id="cancelEdit">Cancel</button>':""}
 function recordCard(r){
 return `<div class="card history-record">
 <h3>${esc(r.custom||r.category||"Fuel purchase")}</h3>
-<p>${esc(r.date)} · ${Number(r.km).toLocaleString()} km</p>
+<p>${esc(r.date)}
+${r.purchase?"":" · "+Number(r.km).toLocaleString()+" km"}
+</p>
+
 <p>${r.cost==null?"Cost not recorded":money(r.cost)}</p>
 ${r.type==="Fuel"?`<p>${Number(r.litres)} L · ${money(r.price)}/L · ${esc(r.full)}</p>`:""}
 ${[
@@ -519,6 +526,7 @@ ${[
 ${r.notes?`<p class="notes">${esc(r.notes)}</p>`:""}
 ${r.months?`<p>Next date: ${addMonths(r.date,r.months)}</p>`:""}
 ${r.interval?`<p>Next mileage: ${(Number(r.km)+Number(r.interval)).toLocaleString()} km</p>`:""}
+${purchaseDetails(r)}
 ${photos(r.photos)}
 <button data-edit="${esc(r.id)}">Edit</button>
 <button class="danger" data-delete="${esc(r.id)}">Delete</button>
@@ -574,41 +582,58 @@ ${(state.products[k]||[]).map(p=>`<p>${esc(p)}
 <p>Records are stored locally. No analytics or uploads are included.</p>
 <p>Reminders appear inside the app. Background notifications are not enabled.</p>
 <p>Export backups regularly to personal iCloud Drive.</p>
-<small>My Garage Version 3.2</small></div>`;
+<small>My Garage Version 3.4</small></div>`;
 }
 
 function updateCareFields(){
   const f=$("recordForm"),w=$("washFields");
   if(!f||!w)return;
 
-  const isWash=f.elements.category.value==="Car Wash";
+  const isWash=
+    f.elements.category.value==="Car Wash";
 
   w.hidden=!isWash;
+
   w.querySelectorAll("select").forEach(e=>{
     e.disabled=!isWash;
   });
 
-  ["custom","product","parts","months","interval"].forEach(name=>{
+  ["custom","product","parts","months","interval"]
+    .forEach(name=>{
+      const input=f.elements[name];
+
+      if(input){
+        const label=input.closest("label");
+        if(label)label.hidden=isWash;
+        input.disabled=isWash;
+      }
+    });
+
+  ["labour","method","km"].forEach(name=>{
     const input=f.elements[name];
+
     if(input){
       const label=input.closest("label");
-      if(label)label.hidden=isWash;
-      input.disabled=isWash;
+      if(label)label.hidden=false;
+      input.disabled=false;
     }
   });
 
   const labour=f.elements.labour;
+
   if(labour){
     const label=labour.closest("label");
+
     if(label&&label.firstChild){
       label.firstChild.textContent=isWash
         ?"Car wash cost (CAD)"
         :"Labour cost (CAD)";
     }
   }
+
+  updatePurchaseFields();
 }
 
-function render(){
 document.body.className=state.theme;
 $("vehicleTitle").textContent=vehicle()?.name||"Personal Vehicle Manager";
 $("navigation").innerHTML=tabs.map(([n,i])=>`<button data-tab="${n}" class="${tab===n?"active":""}"><span>${i}</span>${n}</button>`).join("");
@@ -761,14 +786,56 @@ if(f.id==="recordForm"){
 if(d.prewash==="__add__"||d.shampoo==="__add__")return alert("Select a valid product");
 const pics=[...(editing?.photos||[])];
 for(const file of f.elements.photos.files)pics.push(await readPhoto(file));
-delete d.photos;
-const cost=tab==="Fuel"
-  ? Number(d.litres)*Number(d.price)
-  : (d.parts??"")===""&&(d.labour??"")===""
-    ? null
-    : Number(d.parts||0)+Number(d.labour||0);
+const isPurchase=
+  tab==="Care" &&
+  d.category===PURCHASE_CATEGORY;
 
-const r={...d,id:editing?.id||uid(),vehicle:vehicle().id,type:tab,km:Number(d.km),cost,photos:pics};
+let purchase=null;
+
+if(isPurchase){
+  purchase=calculatePurchase();
+
+  if(!purchase ||
+     !purchase.items.length ||
+     purchase.items.some(item=>
+       !item.name || item.qty<1
+     )){
+    return alert("Enter valid product details.");
+  }
+
+  if(purchase.discount>purchase.subtotal){
+    return alert("Discount cannot exceed subtotal.");
+  }
+
+  if(purchase.invoiceTotal===null &&
+     purchase.items.some(item=>item.price===null)){
+    return alert(
+      "Enter all unit prices or the actual invoice total."
+    );
+  }
+}
+
+const cost=isPurchase
+  ? purchase.grandTotal
+  : tab==="Fuel"
+    ? Number(d.litres)*Number(d.price)
+    : (d.parts??"")===""&&(d.labour??"")===""
+      ? null
+      : Number(d.parts||0)+Number(d.labour||0);
+
+const r={
+  ...d,
+  id:editing?.id||uid(),
+  vehicle:vehicle().id,
+  type:tab,
+  km:isPurchase
+    ? vehicle().km
+    : Number(d.km),
+  cost,
+  photos:pics,
+  ...(isPurchase?{purchase}:{})
+};
+
 state.records=state.records.filter(x=>x.id!==r.id);
 state.records.push(r);
 vehicle().km=Math.max(vehicle().km,r.km);
