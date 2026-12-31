@@ -661,7 +661,8 @@ function updateCareFields(){
 
   updatePurchaseFields();
 }
-
+  
+function render(){
 document.body.className=state.theme;
 $("vehicleTitle").textContent=vehicle()?.name||"Personal Vehicle Manager";
 $("navigation").innerHTML=tabs.map(([n,i])=>`<button data-tab="${n}" class="${tab===n?"active":""}"><span>${i}</span>${n}</button>`).join("");
