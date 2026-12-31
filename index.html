@@ -2,1319 +2,793 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#163453">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.svg">
 <title>My Garage</title>
-<script>
-window.addEventListener("error", function(e) {
-  const box = document.getElementById("content");
-  if (box) {
-    box.textContent =
-      "Error: " + e.message +
-      " | Line: " + e.lineno;
-  }
-});
-
-window.addEventListener("unhandledrejection", function(e) {
-  const box = document.getElementById("content");
-  if (box) {
-    box.textContent =
-      "Startup error: " + String(e.reason);
-  }
-});
-
-window.addEventListener("load", function() {
-  setTimeout(function() {
-    const box = document.getElementById("content");
-    if (box && box.textContent.trim() === "Loading...") {
-      box.textContent =
-        "Startup timed out. Database or script initialization failed.";
-    }
-  }, 10000);
-});
-</script>
-
 <style>
-* { box-sizing: border-box; }
-:root {
-  --bg: #eef2f7;
-  --card: #ffffff;
-  --text: #172b40;
-  --border: #b7c3cf;
-  --blue: #1766ad;
+*{box-sizing:border-box}
+:root{
+--bg:#eef2f7;
+--card:#fff;
+--text:#172b40;
+--border:#b7c3cf;
+--blue:#1766ad
 }
-body.dark {
-  --bg: #111827;
-  --card: #202d3b;
-  --text: #edf3fa;
-  --border: #586779;
+body.dark{
+--bg:#111827;
+--card:#202d3b;
+--text:#edf3fa;
+--border:#586779
 }
-@media (prefers-color-scheme: dark) {
-  body.auto {
-    --bg: #111827;
-    --card: #202d3b;
-    --text: #edf3fa;
-    --border: #586779;
-  }
+@media(prefers-color-scheme:dark){
+body.auto{
+--bg:#111827;
+--card:#202d3b;
+--text:#edf3fa;
+--border:#586779
+}}
+body{
+margin:0;
+font:16px -apple-system,BlinkMacSystemFont,sans-serif;
+background:var(--bg);
+color:var(--text)
 }
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-  background: var(--bg);
-  color: var(--text);
+header{
+background:#163453;
+color:white;
+padding:20px;
+padding-top:max(20px,env(safe-area-inset-top))
 }
-header {
-  background: #163453;
-  color: white;
-  padding: 20px;
-  padding-top: max(20px, env(safe-area-inset-top));
+h1{margin:0 0 8px}
+h2,h3{margin-top:6px}
+main{
+max-width:800px;
+margin:auto;
+padding:15px 15px 115px
 }
-header h1 { margin: 0 0 7px; }
-main {
-  max-width: 800px;
-  margin: auto;
-  padding: 15px 15px 110px;
+.card{
+background:var(--card);
+padding:16px;
+border-radius:16px;
+margin-bottom:14px;
+overflow-wrap:anywhere
 }
-.card {
-  background: var(--card);
-  padding: 16px;
-  border-radius: 16px;
-  margin-bottom: 14px;
-  overflow-wrap: anywhere;
+nav{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+display:flex;
+background:var(--card);
+padding:8px 0 max(12px,env(safe-area-inset-bottom));
+box-shadow:0 -2px 12px #0002
 }
-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  background: var(--card);
-  padding: 7px 0 max(10px, env(safe-area-inset-bottom));
-  box-shadow: 0 -2px 12px #0002;
+nav button{
+flex:1;
+background:none;
+color:var(--text);
+font-size:10px;
+padding:7px 0
 }
-nav button {
-  flex: 1;
-  background: transparent;
-  color: var(--text);
-  font-size: 10px;
-  padding: 7px 0;
+nav span{
+display:block;
+font-size:22px;
+margin-bottom:4px
 }
-nav button span {
-  display: block;
-  font-size: 22px;
-  margin-bottom: 4px;
+nav .active{color:#2789db;font-weight:bold}
+input,select,textarea{
+width:100%;
+padding:12px;
+margin:6px 0 12px;
+border:1px solid var(--border);
+border-radius:10px;
+background:var(--card);
+color:var(--text);
+font-size:16px
 }
-nav button.active {
-  color: #2789db;
-  font-weight: bold;
+label{display:block;font-size:14px}
+button{
+background:var(--blue);
+color:#fff;
+border:0;
+border-radius:10px;
+padding:12px;
+font-size:15px;
+margin:4px 0;
+cursor:pointer
 }
-input, select, textarea {
-  width: 100%;
-  padding: 12px;
-  margin: 6px 0 12px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--card);
-  color: var(--text);
-  font-size: 16px;
+.primary{width:100%}
+.danger{background:#b83d3d}
+.secondary{background:#64748b}
+.metric{font-size:26px;font-weight:bold;margin:8px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vehicle-photo{
+width:100%;
+max-height:320px;
+object-fit:cover;
+border-radius:14px
 }
-label {
-  display: block;
-  font-size: 14px;
-  font-weight: 500;
+.thumbnail{
+max-width:100%;
+max-height:180px;
+border-radius:9px;
+margin:5px
 }
-button {
-  background: var(--blue);
-  color: white;
-  border: 0;
-  border-radius: 10px;
-  padding: 12px;
-  font-size: 15px;
-  margin: 4px 0;
-  cursor: pointer;
-}
-button:focus-visible {
-  outline: 3px solid #70b7ff;
-}
-.primary { width: 100%; }
-.danger { background: #b83d3d; }
-.secondary { background: #64748b; }
-.vehicle-photo {
-  width: 100%;
-  max-height: 320px;
-  object-fit: cover;
-  border-radius: 14px;
-}
-.thumbnail {
-  max-width: 100%;
-  max-height: 180px;
-  border-radius: 9px;
-  margin: 5px;
-}
-.metric {
-  font-size: 26px;
-  font-weight: bold;
-  margin: 8px 0;
-}
-.grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.green { color: #26965c; }
-.amber { color: #ba8500; }
-.red { color: #dc4545; }
-.muted { opacity: .75; }
-small { font-size: 12px; }
-h2, h3 { margin-top: 6px; }
-.notes { white-space: pre-wrap; }
-.record-title { font-weight: bold; font-size: 18px; }
+.red{color:#dc4545}
+.amber{color:#ba8500}
+.green{color:#26965c}
+.muted{opacity:.75}
+.notes{white-space:pre-wrap}
+[hidden]{display:none!important}
 </style>
 </head>
-
 <body class="auto">
-
 <header>
-  <h1>My Garage</h1>
-  <div id="vehicleTitle">Personal Vehicle Manager</div>
+<h1>My Garage</h1>
+<div id="vehicleTitle">Personal Vehicle Manager</div>
 </header>
-
 <main id="content">Loading...</main>
 <nav id="navigation"></nav>
 
 <script>
 "use strict";
 
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
+const today=()=>{
+const d=new Date();
+return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+};
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const money=v=>new Intl.NumberFormat("en-CA",{style:"currency",currency:"CAD"}).format(Number(v)||0);
 
-const uid = () =>
-  Date.now().toString(36) +
-  Math.random().toString(36).slice(2);
+const categories=[
+"Engine oil and filter",
+"Engine air filter",
+"Cabin air filter",
+"Transmission fluid",
+"Transfer case fluid",
+"Front differential fluid",
+"Rear differential fluid",
+"Front and rear differential fluids",
+"Coolant",
+"Spark plugs",
+"Brake fluid",
+"Brake pads and rotors",
+"Brake booster and master cylinder",
+"Power steering fluid",
+"Battery",
+"Drive belt",
+"Tire rotation",
+"Seasonal tire change",
+"Wheel alignment",
+"Water pump",
+"Suspension",
+"Other"
+];
 
-const today = () => {
-  const d = new Date();
-  return [
-    d.getFullYear(),
-    String(d.getMonth()+1).padStart(2,"0"),
-    String(d.getDate()).padStart(2,"0")
-  ].join("-");
+const careCategories=[
+"Car Wash",
+"Ceramic Coating",
+"Glass Care",
+"Interior Care"
+];
+
+const defaultProducts={
+prewash:[
+"None",
+"Bilt Hamber Touch-Less",
+"Labocosmetica Primus 2.0"
+],
+shampoo:[
+"None",
+"P&S Pearl",
+"Armour Detail Detox",
+"Other"
+]
 };
 
-const esc = value =>
-  String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[c]);
-
-const money = value =>
-  new Intl.NumberFormat("en-CA", {
-    style:"currency",
-    currency:"CAD"
-  }).format(Number(value)||0);
-
-const categories = [
-  "Engine oil and filter",
-  "Engine air filter",
-  "Cabin air filter",
-  "Transmission fluid",
-  "Transfer case fluid",
-  "Front differential fluid",
-  "Rear differential fluid",
-  "Front and rear differential fluids",
-  "Coolant",
-  "Spark plugs",
-  "Brake fluid",
-  "Brake pads and rotors",
-  "Brake booster and master cylinder",
-  "Power steering fluid",
-  "Battery",
-  "Drive belt",
-  "Tire rotation",
-  "Seasonal tire change",
-  "Wheel alignment",
-  "Water pump",
-  "Suspension",
-  "Other"
+const tabs=[
+["Home","🏠"],
+["Garage","🚙"],
+["Maintenance","🔧"],
+["Fuel","⛽"],
+["Care","✨"],
+["Settings","⚙️"]
 ];
 
-const careCategories = [
-  "Car Wash",
-  "Ceramic Coating",
-  "Glass Care",
-  "Interior Care"
-];
-
-const tabs = [
-  ["Home","🏠"],
-  ["Garage","🚙"],
-  ["Maintenance","🔧"],
-  ["Fuel","⛽"],
-  ["Care","✨"],
-  ["Settings","⚙️"]
-];
-
-let state = {
-  vehicles: [],
-  selected: "",
-  records: [],
-  reminders: [],
-  theme: "auto"
+let state={
+vehicles:[],
+selected:"",
+records:[],
+reminders:[],
+products:{},
+theme:"auto"
 };
 
 let db;
-let tab = "Home";
-let editing = null;
+let tab="Home";
+let editing=null;
 
-function openDatabase() {
-  return new Promise((resolve,reject) => {
-    const request =
-      indexedDB.open("MyGaragePrivateDB",1);
-
-    request.onupgradeneeded = () => {
-      request.result.createObjectStore("storage");
-    };
-
-    request.onerror = reject;
-
-    request.onsuccess = () => {
-      db = request.result;
-
-      const get = db.transaction("storage")
-        .objectStore("storage").get("state");
-
-      get.onsuccess = () => {
-        if(get.result) state = get.result;
-        resolve();
-      };
-
-      get.onerror = reject;
-    };
-  });
+function openDatabase(){
+return new Promise((resolve,reject)=>{
+const req=indexedDB.open("MyGaragePrivateDB",1);
+req.onupgradeneeded=()=>{
+if(!req.result.objectStoreNames.contains("storage"))
+req.result.createObjectStore("storage");
+};
+req.onerror=()=>reject(req.error);
+req.onblocked=()=>reject(Error("Database is blocked"));
+req.onsuccess=()=>{
+db=req.result;
+const get=db.transaction("storage").objectStore("storage").get("state");
+get.onerror=()=>reject(get.error);
+get.onsuccess=()=>{
+if(get.result)state=get.result;
+state.products=state.products||{};
+state.reminders=state.reminders||[];
+resolve();
+};
+};
+});
 }
 
-function save() {
-  return new Promise((resolve,reject) => {
-    const transaction =
-      db.transaction("storage","readwrite");
-
-    transaction.objectStore("storage")
-      .put(state,"state");
-
-    transaction.oncomplete = resolve;
-    transaction.onerror = reject;
-    transaction.onabort = reject;
-  });
+function save(){
+return new Promise((resolve,reject)=>{
+const t=db.transaction("storage","readwrite");
+t.objectStore("storage").put(state,"state");
+t.oncomplete=resolve;
+t.onerror=()=>reject(t.error);
+t.onabort=()=>reject(t.error);
+});
 }
 
-async function commit() {
-  try {
-    await save();
-    editing = null;
-    render();
-  } catch(error) {
-    alert("Unable to save. Export a backup before closing.");
-  }
+async function commit(){
+try{
+await save();
+editing=null;
+render();
+}catch(e){
+alert("Unable to save: "+e.message);
+}
 }
 
-function vehicle() {
-  return state.vehicles.find(
-    v => v.id === state.selected
-  ) || state.vehicles[0];
+function vehicle(){
+return state.vehicles.find(v=>v.id===state.selected)||state.vehicles[0];
 }
 
-function records() {
-  const v = vehicle();
-  return v ? state.records.filter(
-    r => r.vehicle === v.id
-  ) : [];
+function records(){
+return vehicle()?state.records.filter(r=>r.vehicle===vehicle().id):[];
 }
 
-function sorted(items) {
-  return [...items].sort((a,b) =>
-    b.date.localeCompare(a.date) ||
-    Number(b.km||0)-Number(a.km||0)
-  );
+function sorted(a){
+return [...a].sort((a,b)=>
+b.date.localeCompare(a.date)||Number(b.km||0)-Number(a.km||0));
 }
 
-function total(items) {
-  return items.reduce(
-    (sum,r) => sum+(Number(r.cost)||0),0
-  );
+function total(a){
+return a.reduce((s,r)=>s+(Number(r.cost)||0),0);
 }
 
-function imageOK(value) {
-  return typeof value === "string" &&
-    /^data:image\/(jpeg|png|webp);base64,/.test(value);
+function imageOK(v){
+return typeof v==="string"&&/^data:image\/(jpeg|png|webp);base64,/.test(v);
 }
 
-function photos(items=[]) {
-  return items.filter(imageOK).map(src =>
-    `<img class="thumbnail" src="${esc(src)}">`
-  ).join("");
+function photos(a=[]){
+return (a||[]).filter(imageOK).map(src=>
+`<img class="thumbnail" src="${esc(src)}">`).join("");
 }
 
-function readPhoto(file) {
-  return new Promise((resolve,reject) => {
-    const reader = new FileReader();
-
-    reader.onerror = reject;
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = reject;
-
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        const scale = Math.min(
-          1,1400/Math.max(img.width,img.height)
-        );
-
-        canvas.width = img.width*scale;
-        canvas.height = img.height*scale;
-
-        canvas.getContext("2d").drawImage(
-          img,0,0,canvas.width,canvas.height
-        );
-
-        resolve(canvas.toDataURL("image/jpeg",0.82));
-      };
-
-      img.src = reader.result;
-    };
-
-    reader.readAsDataURL(file);
-  });
+function readPhoto(file){
+return new Promise((resolve,reject)=>{
+const reader=new FileReader();
+reader.onerror=reject;
+reader.onload=()=>{
+const img=new Image();
+img.onerror=reject;
+img.onload=()=>{
+const c=document.createElement("canvas");
+const s=Math.min(1,1400/Math.max(img.width,img.height));
+c.width=img.width*s;
+c.height=img.height*s;
+c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+resolve(c.toDataURL("image/jpeg",.82));
+};
+img.src=reader.result;
+};
+reader.readAsDataURL(file);
+});
 }
 
-function field(name,label,type="text",value="",extra="") {
-  return `<label>${label}
-    <input type="${type}" name="${name}"
-    value="${esc(value)}" ${extra}>
-  </label>`;
+function field(name,label,type="text",value="",extra=""){
+return `<label>${label}
+<input name="${name}" type="${type}" value="${esc(value)}" ${extra}>
+</label>`;
 }
 
-function select(name,label,options,value) {
-  return `<label>${label}
-    <select name="${name}">
-    ${options.map(option =>
-      `<option ${option===value?"selected":""}>
-      ${esc(option)}</option>`
-    ).join("")}
-    </select>
-  </label>`;
+function select(name,label,options,value){
+const items=[...new Set([...options,...(value?[value]:[])])];
+return `<label>${label}<select name="${name}">
+${items.map(p=>`<option value="${esc(p)}" ${p===value?"selected":""}>${esc(p)}</option>`).join("")}
+</select></label>`;
 }
 
-function notes(value="") {
-  const defaultProducts = {
-  prewash: [
-    "None",
-    "Bilt Hamber Touch-Less",
-    "Labocosmetica Primus 2.0"
-  ],
-  shampoo: [
-    "None",
-    "P&S Pearl",
-    "Armour Detail Detox",
-    "Other"
-  ]
+function productDropdown(name,label,value){
+const options=[...new Set([
+...defaultProducts[name],
+...(state.products[name]||[]),
+...(value?[value]:[])
+])];
+
+return `<label>${label}
+<select name="${name}" data-product="${name}">
+${options.map(p=>`<option value="${esc(p)}" ${p===(value||"None")?"selected":""}>${esc(p)}</option>`).join("")}
+<option value="__add__">+ Add new product</option>
+</select></label>`;
+}
+
+function notes(v=""){
+return `<label>Notes<textarea name="notes">${esc(v)}</textarea></label>`;
+}
+
+function addMonths(date,months){
+const d=new Date(date+"T12:00:00");
+const day=d.getDate();
+d.setDate(1);
+d.setMonth(d.getMonth()+Number(months));
+d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));
+return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+}
+
+function status(date,km){
+const days=date?Math.ceil((new Date(date+"T12:00:00")-new Date(today()+"T12:00:00"))/86400000):Infinity;
+const left=km!==""&&km!=null?Number(km)-vehicle().km:Infinity;
+if(days===Infinity&&left===Infinity)return ["Not scheduled","muted"];
+if(days<=0||left<=0)return ["Due or overdue","red"];
+if(days<=30||left<=500)return ["Due soon","amber"];
+return ["Upcoming","green"];
+}
+
+function economy(){
+const a=records().filter(r=>r.type==="Fuel").sort((a,b)=>a.km-b.km||a.date.localeCompare(b.date));
+let base=null,l=0,d=0,used=0,cost=0,periodCost=0;
+for(const r of a){
+if(base!==null){
+l+=Number(r.litres);
+periodCost+=Number(r.cost);
+}
+if(r.full==="Full"){
+if(base!==null&&r.km>base){
+d+=r.km-base;
+used+=l;
+cost+=periodCost;
+}
+base=r.km;
+l=0;
+periodCost=0;
+}
+}
+return d?{perKm:used/d,per100:100*used/d,costKm:cost/d}:null;
+}
+
+function reminderCard(name,date,km,id=""){
+const [label,color]=status(date,km);
+return `<div class="card">
+<b>${esc(name)}</b>
+<p class="${color}">${label}</p>
+<p>${esc(date)||"No due date"}</p>
+<p>${km!==""&&km!=null?Number(km).toLocaleString()+" km":"No due mileage"}</p>
+${id?`<button data-remedit="${esc(id)}">Edit</button>
+<button class="danger" data-remdelete="${esc(id)}">Delete</button>`:""}
+</div>`;
+}
+
+function home(){
+const v=vehicle();
+if(!v)return `<div class="card">
+<h2>Welcome to My Garage</h2>
+<p>Add your first vehicle or restore your existing AutoCare backup.</p>
+<button data-tab="Garage">Add vehicle</button>
+<button data-tab="Settings">Restore backup</button>
+</div>`;
+
+const a=records(),e=economy(),seen=new Set();
+const automatic=sorted(a).filter(r=>r.type!=="Fuel").filter(r=>{
+const key=r.type+":"+r.category+":"+(r.custom||"");
+if(seen.has(key))return false;
+seen.add(key);
+return r.months||r.interval;
+});
+
+return `<div class="card">
+${imageOK(v.photo)?`<img class="vehicle-photo" src="${esc(v.photo)}">`:""}
+<h2>${esc(v.name)}</h2>
+<div class="metric">${Number(v.km).toLocaleString()} km</div>
+<small>Current odometer</small>
+</div>
+<div class="grid">
+<div class="card"><small>Recorded expenses</small>
+<div class="metric">${money(total(a))}</div></div>
+<div class="card"><small>Fuel economy</small>
+<div class="metric">${e?e.per100.toFixed(2):"—"}</div>
+<small>L/100 km</small></div>
+</div>
+<h2>Maintenance reminders</h2>
+${state.reminders.filter(r=>r.vehicle===v.id).map(r=>reminderCard(r.name,r.date,r.km,r.id)).join("")}
+${automatic.map(r=>reminderCard(r.custom||r.category,r.months?addMonths(r.date,r.months):"",r.interval?Number(r.km)+Number(r.interval):"")).join("")}
+<button class="primary" id="addReminder">+ Add reminder</button>
+<h2>Expenses</h2>
+${["Maintenance","Fuel","Care"].map(type=>`<div class="card">
+<b>${type==="Care"?"Exterior and Interior Care":type}</b>
+<p>Lifetime: ${money(total(a.filter(r=>r.type===type)))}</p>
+<p>This year: ${money(total(a.filter(r=>r.type===type&&r.date.slice(0,4)===today().slice(0,4))))}</p>
+<p>This month: ${money(total(a.filter(r=>r.type===type&&r.date.slice(0,7)===today().slice(0,7))))}</p>
+</div>`).join("")}`;
+}
+
+function garage(){
+const v=vehicle();
+return `<h2>My Vehicles</h2>
+${state.vehicles.map(x=>`<div class="card">
+<b>${esc(x.name)}</b>
+<p>${Number(x.km).toLocaleString()} km</p>
+<button data-vehicle="${esc(x.id)}">${v&&v.id===x.id?"Selected":"Select vehicle"}</button>
+</div>`).join("")}
+<div class="card">
+<h3>${v?"Update vehicle":"Add vehicle"}</h3>
+<form id="vehicleForm">
+${field("name","Vehicle name","text",v?.name||"","required")}
+${field("km","Odometer (km)","number",v?.km??0,'min="0" required')}
+<label>Vehicle photo<input type="file" name="photo" accept="image/*"></label>
+${v?photos([v.photo]):""}
+<button class="primary">Save vehicle</button>
+</form>
+${v?'<button id="newVehicle">+ Add another vehicle</button>':""}
+</div>`;
+}
+
+function recordForm(type){
+const r=editing||{};
+let f=field("date","Date of service or activity","date",r.date||today(),"required")+
+field("km","Odometer (km)","number",r.km??vehicle().km,'min="0" required');
+
+if(type==="Fuel"){
+f+=field("litres","Fuel purchased (litres)","number",r.litres,'min="0.01" step="0.01" required')+
+field("price","Price per litre (CAD)","number",r.price,'min="0" step="0.001" required')+
+select("full","Tank",["Full","Partial"],r.full)+
+field("station","Gas station","text",r.station);
+}else{
+f+=select("category","Category",type==="Care"?careCategories:categories,r.category)+
+field("custom","Custom service name","text",r.custom)+
+select("method","Performed by",["Not recorded","DIY","Professional"],r.method)+
+field("product","Product / brand","text",r.product);
+
+if(type==="Care"){
+f+=`<div id="washFields">
+${productDropdown("prewash","Pre-wash product",r.prewash)}
+${productDropdown("shampoo","Shampoo used",r.shampoo)}
+</div>`;
+}else{
+f+=field("part","Part number","text",r.part)+
+field("fluid","Fluid specification and quantity","text",r.fluid)+
+field("store","Purchase location / service shop","text",r.store)+
+field("tools","Tools used","text",r.tools)+
+field("torque","Torque specifications","text",r.torque);
+}
+
+f+=field("parts","Parts or product cost (CAD)","number",r.parts,'min="0" step="0.01"')+
+field("labour","Labour cost (CAD)","number",r.labour,'min="0" step="0.01"')+
+field("months","Repeat after months (optional)","number",r.months,'min="1" max="240"')+
+field("interval","Repeat after km (optional)","number",r.interval,'min="1"');
+}
+
+return `<div class="card">
+<h3>${editing?"Edit record":"Add record"}</h3>
+<form id="recordForm">
+${f}${notes(r.notes)}
+<label>Receipts and photos<input type="file" name="photos" accept="image/*" multiple></label>
+${photos(r.photos)}
+<button class="primary">Save record</button>
+${editing?'<button type="button" id="cancelEdit">Cancel</button>':""}
+</form></div>`;
+}
+
+function recordCard(r){
+return `<div class="card history-record">
+<h3>${esc(r.custom||r.category||"Fuel purchase")}</h3>
+<p>${esc(r.date)} · ${Number(r.km).toLocaleString()} km</p>
+<p>${r.cost==null?"Cost not recorded":money(r.cost)}</p>
+${r.type==="Fuel"?`<p>${Number(r.litres)} L · ${money(r.price)}/L · ${esc(r.full)}</p>`:""}
+${[
+["method","Performed by"],
+["product","Product"],
+["prewash","Pre-wash"],
+["shampoo","Shampoo"],
+["part","Part number"],
+["fluid","Fluid"],
+["store","Shop / supplier"],
+["tools","Tools"],
+["torque","Torque"],
+["station","Gas station"]
+].filter(([k])=>r[k]).map(([k,l])=>`<p><small>${l}:</small> ${esc(r[k])}</p>`).join("")}
+${r.notes?`<p class="notes">${esc(r.notes)}</p>`:""}
+${r.months?`<p>Next date: ${addMonths(r.date,r.months)}</p>`:""}
+${r.interval?`<p>Next mileage: ${(Number(r.km)+Number(r.interval)).toLocaleString()} km</p>`:""}
+${photos(r.photos)}
+<button data-edit="${esc(r.id)}">Edit</button>
+<button class="danger" data-delete="${esc(r.id)}">Delete</button>
+</div>`;
+}
+
+function historyPage(type){
+if(!vehicle())return `<div class="card">Please add or restore a vehicle first.
+<button data-tab="Garage">Open Garage</button></div>`;
+const a=sorted(records().filter(r=>r.type===type)),e=economy();
+
+return `<h2>${type==="Care"?"Exterior and Interior Care":type}</h2>
+${type==="Fuel"?`<div class="card"><h3>Fuel economy</h3>
+${e?`<div class="metric">${e.per100.toFixed(2)} L/100 km</div>
+<p>${e.perKm.toFixed(4)} L/km</p><p>${money(e.costKm)}/km</p>`:"Log at least two full tanks to calculate economy."}
+<p>Total fuel expenses: ${money(total(a))}</p></div>`:""}
+${type==="Care"?careCategories.map(c=>{
+const last=a.find(r=>r.category===c);
+return `<div class="card"><b>${c}</b>
+<p>${last?"Last completed: "+esc(last.date):"No records yet"}</p>
+${last?.product?`<p>${esc(last.product)}</p>`:""}
+${last?.prewash?`<p>Pre-wash: ${esc(last.prewash)}</p>`:""}
+${last?.shampoo?`<p>Shampoo: ${esc(last.shampoo)}</p>`:""}
+${last?.months?`<p>Next application: ${addMonths(last.date,last.months)}</p>`:""}
+</div>`;
+}).join(""):""}
+${recordForm(type)}
+<h2>History</h2>
+<small>Most recent service date first</small>
+<input type="search" id="searchHistory" placeholder="Search records">
+${a.map(recordCard).join("")||'<div class="card">No records yet.</div>'}`;
+}
+
+function settings(){
+return `<h2>Settings</h2>
+<div class="card"><h3>Appearance</h3>
+${select("theme","Theme",["auto","light","dark"],state.theme)}
+</div>
+<div class="card"><h3>Car wash products</h3>
+${Object.keys(defaultProducts).map(k=>`<h4>${k==="prewash"?"Pre-wash products":"Shampoos"}</h4>
+${(state.products[k]||[]).map(p=>`<p>${esc(p)}
+<button class="danger" data-removeproduct="${esc(p)}" data-kind="${k}">Remove</button></p>`).join("")}
+<button data-addproduct="${k}">+ Add product</button>`).join("")}
+</div>
+<div class="card"><h3>Data backup and restore</h3>
+<p>Backups include vehicles, photos, records, reminders and saved products.</p>
+<button class="primary" id="exportBackup">Export JSON backup</button>
+<label>Restore My Garage or AutoCare backup
+<input id="restoreBackup" type="file" accept=".json,application/json"></label>
+<p>Restore replaces existing data after confirmation.</p>
+</div>
+<div class="card"><h3>Privacy and storage</h3>
+<p>Records are stored locally. No analytics or uploads are included.</p>
+<p>Reminders appear inside the app. Background notifications are not enabled.</p>
+<p>Export backups regularly to personal iCloud Drive.</p>
+<small>My Garage Version 3.2</small></div>`;
+}
+
+function updateCareFields(){
+const f=$("recordForm"),w=$("washFields");
+if(f&&w){
+const hide=f.elements.category.value!=="Car Wash";
+w.hidden=hide;
+w.querySelectorAll("select").forEach(e=>e.disabled=hide);
+}
+}
+
+function render(){
+document.body.className=state.theme;
+$("vehicleTitle").textContent=vehicle()?.name||"Personal Vehicle Manager";
+$("navigation").innerHTML=tabs.map(([n,i])=>`<button data-tab="${n}" class="${tab===n?"active":""}"><span>${i}</span>${n}</button>`).join("");
+$("content").innerHTML=tab==="Home"?home():tab==="Garage"?garage():tab==="Settings"?settings():historyPage(tab);
+updateCareFields();
+}
+
+async function addProduct(name,el=null){
+const p=prompt("Enter new product name");
+if(!p?.trim()||p.trim()==="__add__"){
+if(el)el.value="None";
+return;
+}
+const value=p.trim();
+state.products[name]=state.products[name]||[];
+if(!defaultProducts[name].includes(value)&&!state.products[name].includes(value))
+state.products[name].push(value);
+try{
+await save();
+if(el){
+if(!Array.from(el.options).some(o=>o.value===value))
+el.add(new Option(value,value),el.options.length-1);
+el.value=value;
+}else render();
+}catch(e){alert("Unable to save product.");}
+}
+
+async function editReminder(id){
+const r=state.reminders.find(x=>x.id===id)||{id:uid(),vehicle:vehicle().id,name:"",date:"",km:""};
+const name=prompt("Maintenance reminder",r.name);
+if(!name?.trim())return;
+const date=prompt("Due date YYYY-MM-DD, or blank",r.date);
+if(date===null)return;
+if(date&&(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))))return alert("Invalid date");
+const km=prompt("Due mileage, or blank",r.km);
+if(km===null)return;
+if(km!==""&&(!Number.isFinite(Number(km))||Number(km)<0))return alert("Invalid mileage");
+state.reminders=state.reminders.filter(x=>x.id!==r.id);
+state.reminders.push({...r,name:name.trim(),date,km:km===""?"":Number(km)});
+await commit();
+}
+
+function importLegacy(data){
+if(!Array.isArray(data.records)||!Array.isArray(data.reminders)||!Number.isFinite(Number(data.km)))throw Error("Invalid AutoCare backup");
+
+const v={id:uid(),name:vehicle()?.name||"My Vehicle",km:Number(data.km),photo:vehicle()?.photo||""};
+
+const map={
+"Engine Oil":"Engine oil and filter",
+"Brake Pads":"Brake pads and rotors",
+"Spark Plugs":"Spark plugs",
+"Transmission Fluid":"Transmission fluid",
+"Coolant":"Coolant",
+"Front and Rear Differential Fluids":"Front and rear differential fluids",
+"Brake booster and Master cylinder":"Brake booster and master cylinder",
+"Glass Coating":"Glass Care",
+"Ceramic Coating":"Ceramic Coating"
 };
 
-function productDropdown(name,label,value) {
-  const options = [...new Set([
-    ...defaultProducts[name],
-    ...(state.products?.[name] || []),
-    ...(value ? [value] : [])
-  ])];
-
-  return `<label>${label}
-    <select name="${name}"
-      data-product="${name}">
-      ${options.map(p =>
-        `<option value="${esc(p)}"
-          ${p===(value||"None")?"selected":""}>
-          ${esc(p)}
-        </option>`
-      ).join("")}
-      <option value="__add__">
-        + Add new product
-      </option>
-    </select>
-  </label>`;
+return {
+vehicles:[v],
+selected:v.id,
+theme:state.theme,
+products:state.products,
+records:data.records.map(r=>{
+const category=map[r.name]||"Other";
+return {
+id:uid(),vehicle:v.id,
+type:careCategories.includes(category)?"Care":"Maintenance",
+category,custom:category==="Other"?r.name:"",
+date:r.date,km:Number(r.km),
+cost:r.cost===""||r.cost==null?null:Number(r.cost),
+parts:r.cost??"",notes:r.notes||"",
+method:"Not recorded",photos:[]
+};
+}),
+reminders:data.reminders.map(r=>({id:uid(),vehicle:v.id,name:r.name,date:r.date||"",km:r.km??""}))
+};
 }
 
-document.addEventListener("change",async event=>{
-  const el=event.target;
-  const name=el.dataset.product;
+function validateBackup(d){
+if(!Array.isArray(d.vehicles)||!Array.isArray(d.records)||!Array.isArray(d.reminders))throw Error("Invalid backup structure");
+if(!d.vehicles.every(v=>typeof v.id==="string"&&typeof v.name==="string"&&Number.isFinite(v.km)&&v.km>=0))throw Error("Invalid vehicle");
+const ids=new Set(d.vehicles.map(v=>v.id));
+if(!d.records.every(r=>typeof r.id==="string"&&ids.has(r.vehicle)&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&Number.isFinite(Number(r.km))&&["Maintenance","Fuel","Care"].includes(r.type)&&(r.photos==null||Array.isArray(r.photos))))throw Error("Invalid record");
+if(!d.reminders.every(r=>typeof r.id==="string"&&typeof r.name==="string"&&ids.has(r.vehicle)))throw Error("Invalid reminder");
+d.products=d.products||{};
+for(const k of Object.keys(defaultProducts)){
+if(!Array.isArray(d.products[k]))d.products[k]=[];
+d.products[k]=d.products[k].filter(p=>typeof p==="string"&&p!=="__add__");
+}
+if(!["auto","light","dark"].includes(d.theme))d.theme="auto";
+return d;
+}
 
-  if(!name || el.value!=="__add__") return;
+document.addEventListener("click",async e=>{
+const b=e.target.closest("button");
+if(!b)return;
+const d=b.dataset;
 
-  const product=prompt("Enter new product name");
-
-  if(!product?.trim() ||
-     product.trim()==="__add__") {
-    el.value="None";
-    return;
-  }
-
-  const value=product.trim();
-
-  state.products=state.products||{};
-  state.products[name]=state.products[name]||[];
-
-  if(!state.products[name].includes(value) &&
-     !defaultProducts[name].includes(value)) {
-    state.products[name].push(value);
-  }
-
-  if(!Array.from(el.options).some(
-    option=>option.value===value
-  )) {
-    const option=new Option(value,value);
-    el.add(option,el.options.length-1);
-  }
-
-  el.value=value;
-
-  try {
-    await save();
-  } catch(error) {
-    alert("Unable to save product list.");
-  }
+if(d.tab){
+tab=d.tab;editing=null;render();window.scrollTo(0,0);
+}
+if(d.vehicle){state.selected=d.vehicle;await commit();}
+if(d.edit){editing=state.records.find(r=>r.id===d.edit);render();window.scrollTo(0,0);}
+if(d.delete&&confirm("Delete record?")){
+state.records=state.records.filter(r=>r.id!==d.delete);await commit();
+}
+if(b.id==="cancelEdit"){editing=null;render();}
+if(b.id==="newVehicle"){
+const name=prompt("Year, make and model");
+if(name?.trim()){
+const v={id:uid(),name:name.trim(),km:0,photo:""};
+state.vehicles.push(v);state.selected=v.id;await commit();
+}}
+if(b.id==="addReminder")await editReminder();
+if(d.remedit)await editReminder(d.remedit);
+if(d.remdelete&&confirm("Delete reminder?")){
+state.reminders=state.reminders.filter(r=>r.id!==d.remdelete);await commit();
+}
+if(d.addproduct)await addProduct(d.addproduct);
+if(d.removeproduct&&confirm("Remove from dropdown? Historical records will be retained.")){
+state.products[d.kind]=state.products[d.kind].filter(p=>p!==d.removeproduct);
+await commit();
+}
+if(b.id==="exportBackup"){
+const blob=new Blob([JSON.stringify({...state,backupVersion:3},null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob),a=document.createElement("a");
+a.href=url;a.download="MyGarage-"+today()+".json";a.click();
+setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
 });
 
-  return `<label>Notes
-    <textarea name="notes">${esc(value)}</textarea>
-  </label>`;
+document.addEventListener("submit",async e=>{
+e.preventDefault();
+const f=e.target,d=Object.fromEntries(new FormData(f));
+try{
+if(f.id==="vehicleForm"){
+let v=vehicle();
+if(!v){
+v={id:uid(),photo:""};
+state.vehicles.push(v);state.selected=v.id;
 }
-
-function addMonths(date,months) {
-  const d = new Date(date+"T12:00:00");
-  const day = d.getDate();
-
-  d.setDate(1);
-  d.setMonth(d.getMonth()+Number(months));
-
-  const last = new Date(
-    d.getFullYear(),d.getMonth()+1,0
-  ).getDate();
-
-  d.setDate(Math.min(day,last));
-
-  return [
-    d.getFullYear(),
-    String(d.getMonth()+1).padStart(2,"0"),
-    String(d.getDate()).padStart(2,"0")
-  ].join("-");
+v.name=d.name.trim();v.km=Number(d.km);
+if(d.photo.size)v.photo=await readPhoto(d.photo);
 }
-
-function status(date,km) {
-  const days = date
-    ? Math.ceil(
-        (new Date(date+"T12:00:00")-
-        new Date(today()+"T12:00:00"))/86400000
-      )
-    : Infinity;
-
-  const left = km!=="" && km!=null
-    ? Number(km)-vehicle().km
-    : Infinity;
-
-  if(days===Infinity && left===Infinity)
-    return ["Not scheduled","muted"];
-
-  if(days<=0 || left<=0)
-    return ["Due or overdue","red"];
-
-  if(days<=30 || left<=500)
-    return ["Due soon","amber"];
-
-  return ["Upcoming","green"];
+if(f.id==="recordForm"){
+if(d.prewash==="__add__"||d.shampoo==="__add__")return alert("Select a valid product");
+const pics=[...(editing?.photos||[])];
+for(const file of f.elements.photos.files)pics.push(await readPhoto(file));
+delete d.photos;
+const cost=tab==="Fuel"?Number(d.litres)*Number(d.price):d.parts===""&&d.labour===""?null:Number(d.parts||0)+Number(d.labour||0);
+const r={...d,id:editing?.id||uid(),vehicle:vehicle().id,type:tab,km:Number(d.km),cost,photos:pics};
+state.records=state.records.filter(x=>x.id!==r.id);
+state.records.push(r);
+vehicle().km=Math.max(vehicle().km,r.km);
 }
-
-function economy() {
-  const logs = records()
-    .filter(r=>r.type==="Fuel")
-    .sort((a,b)=>a.km-b.km ||
-      a.date.localeCompare(b.date));
-
-  let baseline=null;
-  let litres=0;
-  let distance=0;
-  let consumed=0;
-  let fuelCost=0;
-  let intervalCost=0;
-
-  for(const r of logs) {
-    if(baseline!==null) {
-      litres+=Number(r.litres);
-      intervalCost+=Number(r.cost);
-    }
-
-    if(r.full==="Full") {
-      if(baseline!==null && r.km>baseline) {
-        distance+=r.km-baseline;
-        consumed+=litres;
-        fuelCost+=intervalCost;
-      }
-
-      baseline=r.km;
-      litres=0;
-      intervalCost=0;
-    }
-  }
-
-  return distance ? {
-    perKm: consumed/distance,
-    per100: consumed/distance*100,
-    costKm: fuelCost/distance
-  } : null;
-}
-
-function reminderCard(name,date,km,manualId="") {
-  const [label,color]=status(date,km);
-
-  return `<div class="card">
-    <strong>${esc(name)}</strong>
-    <p class="${color}">${label}</p>
-    <div>${date?esc(date):"No due date"}</div>
-    <div>${km!=="" && km!=null
-      ? Number(km).toLocaleString()+" km"
-      : "No due mileage"}</div>
-    ${manualId?`
-      <button data-remedit="${esc(manualId)}">Edit</button>
-      <button class="danger"
-       data-remdelete="${esc(manualId)}">Delete</button>
-    `:""}
-  </div>`;
-}
-
-function home() {
-  const v=vehicle();
-
-  if(!v) return `
-    <div class="card">
-      <h2>Welcome to My Garage</h2>
-      <p>Add your first vehicle or restore your
-      existing AutoCare backup.</p>
-      <button data-tab="Garage">Add vehicle</button>
-      <button data-tab="Settings">Restore backup</button>
-    </div>`;
-
-  const a=records();
-  const e=economy();
-  const seen=new Set();
-
-  const automatic=sorted(a)
-    .filter(r=>r.type!=="Fuel")
-    .filter(r=>{
-      const key=r.type+":"+r.category+":"+(r.custom||"");
-      if(seen.has(key)) return false;
-      seen.add(key);
-      return r.months||r.interval;
-    });
-
-  return `
-    <div class="card">
-      ${imageOK(v.photo)
-        ? `<img class="vehicle-photo" src="${esc(v.photo)}">`
-        : ""}
-      <h2>${esc(v.name)}</h2>
-      <div class="metric">${v.km.toLocaleString()} km</div>
-      <small>Current odometer</small>
-    </div>
-
-    <div class="grid">
-      <div class="card">
-        <small>Recorded expenses</small>
-        <div class="metric">${money(total(a))}</div>
-      </div>
-      <div class="card">
-        <small>Fuel economy</small>
-        <div class="metric">${e?e.per100.toFixed(2):"—"}</div>
-        <small>L/100 km</small>
-      </div>
-    </div>
-
-    <h2>Maintenance reminders</h2>
-
-    ${state.reminders.filter(r=>r.vehicle===v.id)
-      .map(r=>reminderCard(r.name,r.date,r.km,r.id)).join("")}
-
-    ${automatic.map(r=>reminderCard(
-      r.custom||r.category,
-      r.months?addMonths(r.date,r.months):"",
-      r.interval?Number(r.km)+Number(r.interval):""
-    )).join("")}
-
-    <button class="primary" id="addReminder">
-      + Add reminder
-    </button>
-
-    <h2>Expenses</h2>
-
-    ${["Maintenance","Fuel","Care"].map(type=>`
-      <div class="card">
-        <strong>${type==="Care"?
-          "Exterior and Interior Care":type}</strong>
-        <p>Lifetime: ${money(total(
-          a.filter(r=>r.type===type)
-        ))}</p>
-        <p>This year: ${money(total(
-          a.filter(r=>r.type===type &&
-            r.date.slice(0,4)===today().slice(0,4))
-        ))}</p>
-        <p>This month: ${money(total(
-          a.filter(r=>r.type===type &&
-            r.date.slice(0,7)===today().slice(0,7))
-        ))}</p>
-      </div>
-    `).join("")}
-  `;
-}
-
-function garage() {
-  const v=vehicle();
-
-  return `
-    <h2>My Vehicles</h2>
-
-    ${state.vehicles.map(x=>`
-      <div class="card">
-        <strong>${esc(x.name)}</strong>
-        <p>${x.km.toLocaleString()} km</p>
-        <button data-vehicle="${esc(x.id)}">
-          ${v&&v.id===x.id?"Selected":"Select vehicle"}
-        </button>
-      </div>
-    `).join("")}
-
-    <div class="card">
-      <h3>${v?"Update vehicle":"Add vehicle"}</h3>
-
-      <form id="vehicleForm">
-        ${field("name","Vehicle name","text",
-          v?.name||"","required")}
-        ${field("km","Odometer (km)","number",
-          v?.km??0,'min="0" required')}
-
-        <label>Vehicle photo
-          <input type="file" name="photo" accept="image/*">
-        </label>
-
-        ${v&&imageOK(v.photo)?photos([v.photo]):""}
-
-        <button class="primary" type="submit">
-          Save vehicle
-        </button>
-      </form>
-
-      ${v?`<button id="newVehicle">
-        + Add another vehicle
-      </button>`:""}
-    </div>`;
-}
-
-function recordForm(type) {
-  const r=editing||{};
-  const v=vehicle();
-
-  let fields=
-    field("date","Date of service or activity",
-      "date",r.date||today(),"required")+
-    field("km","Odometer (km)","number",
-      r.km??v.km,'min="0" required');
-
-  if(type==="Fuel") {
-    fields+=
-      field("litres","Fuel purchased (litres)",
-        "number",r.litres,'min="0.01" step="0.01" required')+
-      field("price","Price per litre (CAD)",
-        "number",r.price,'min="0" step="0.001" required')+
-      select("full","Tank",["Full","Partial"],r.full)+
-      field("station","Gas station","text",r.station);
-  } else {
-    const options=type==="Care"?careCategories:categories;
-
-    fields+=
-      select("category","Category",options,r.category)+
-      field("custom","Custom service name","text",r.custom)+
-      select("method","Performed by",
-        ["Not recorded","DIY","Professional"],r.method)+
-      field("product","Product / brand","text",r.product);
-
-    if(type==="Care") {
-      fields+=
-        `<div id="washFields">
-         ${productDropdown("prewash","Pre-wash product",r.prewash)}
-${productDropdown("shampoo","Shampoo used",r.shampoo)}
-        </div>`;
-    } else {
-      fields+=
-        field("part","Part number","text",r.part)+
-        field("fluid","Fluid specification and quantity",
-          "text",r.fluid)+
-        field("store","Purchase location / service shop",
-          "text",r.store)+
-        field("tools","Tools used","text",r.tools)+
-        field("torque","Torque specifications",
-          "text",r.torque);
-    }
-
-    fields+=
-      field("parts","Parts or product cost (CAD)",
-        "number",r.parts,'min="0" step="0.01"')+
-      field("labour","Labour cost (CAD)",
-        "number",r.labour,'min="0" step="0.01"')+
-      field("months","Repeat after months (optional)",
-        "number",r.months,'min="1" max="240"')+
-      field("interval","Repeat after km (optional)",
-        "number",r.interval,'min="1"');
-  }
-
-  return `
-    <div class="card">
-      <h3>${editing?"Edit record":"Add record"}</h3>
-      <form id="recordForm">
-        ${fields}
-        ${notes(r.notes)}
-        <label>Receipts and photos
-          <input type="file" name="photos"
-           accept="image/*" multiple>
-        </label>
-        ${photos(r.photos)}
-        <button class="primary" type="submit">
-          Save record
-        </button>
-        ${editing?`<button type="button" id="cancelEdit">
-          Cancel</button>`:""}
-      </form>
-    </div>`;
-}
-
-function recordCard(r) {
-  return `
-    <div class="card history-record">
-      <div class="record-title">
-        ${esc(r.custom||r.category||"Fuel purchase")}
-      </div>
-
-      <p>${esc(r.date)} ·
-        ${Number(r.km).toLocaleString()} km
-      </p>
-
-      <p>${r.cost==null?
-        "Cost not recorded":money(r.cost)}</p>
-
-      ${r.type==="Fuel"?`
-        <p>${Number(r.litres)} L ·
-          ${money(r.price)}/L · ${esc(r.full)}</p>
-      `:""}
-
-      ${[
-        ["method","Performed by"],
-        ["product","Product"],
-        ["prewash","Pre-wash"],
-        ["shampoo","Shampoo"],
-        ["part","Part number"],
-        ["fluid","Fluid"],
-        ["store","Shop / supplier"],
-        ["tools","Tools"],
-                ["torque","Torque"],
-        ["station","Gas station"]
-      ].filter(([key])=>r[key]).map(([key,label])=>
-        `<p><small>${label}:</small> ${esc(r[key])}</p>`
-      ).join("")}
-
-      ${r.notes?`<p class="notes">${esc(r.notes)}</p>`:""}
-
-      ${r.months?`<p>Next date:
-        ${addMonths(r.date,r.months)}</p>`:""}
-
-      ${r.interval?`<p>Next mileage:
-        ${(Number(r.km)+Number(r.interval)).toLocaleString()}
-        km</p>`:""}
-
-      ${photos(r.photos)}
-
-      <button data-edit="${esc(r.id)}">Edit</button>
-      <button class="danger"
-       data-delete="${esc(r.id)}">Delete</button>
-    </div>`;
-}
-
-function historyPage(type) {
-  if(!vehicle()) return `<div class="card">
-    Please add or restore a vehicle first.
-    <button data-tab="Garage">Open Garage</button>
-  </div>`;
-
-  const a=sorted(records().filter(r=>r.type===type));
-  const e=economy();
-
-  return `
-    <h2>${type==="Care"?
-      "Exterior and Interior Care":type}</h2>
-
-    ${type==="Fuel"?`
-      <div class="card">
-        <h3>Fuel economy</h3>
-        ${e?`
-          <div class="metric">${e.per100.toFixed(2)} L/100 km</div>
-          <p>${e.perKm.toFixed(4)} L/km</p>
-          <p>${money(e.costKm)}/km</p>
-        `:"Log at least two full tanks to calculate economy."}
-        <p>Total fuel expenses: ${money(total(a))}</p>
-      </div>
-    `:""}
-
-    ${type==="Care"?careCategories.map(category=>{
-      const last=a.find(r=>r.category===category);
-
-      return `<div class="card">
-        <strong>${category}</strong>
-        <p>${last?"Last completed: "+esc(last.date):
-          "No records yet"}</p>
-        ${last?.product?`<p>${esc(last.product)}</p>`:""}
-        ${last?.months?`<p>Next application:
-          ${addMonths(last.date,last.months)}</p>`:""}
-      </div>`;
-    }).join(""):""}
-
-    ${recordForm(type)}
-
-    <h2>History</h2>
-    <small>Most recent service date first</small>
-
-    <input type="search" id="searchHistory"
-      placeholder="Search records">
-
-    ${a.map(recordCard).join("")||
-      '<div class="card">No records yet.</div>'}
-  `;
-}
-
-function settings() {
-  return `
-    <h2>Settings</h2>
-
-    <div class="card">
-      <h3>Appearance</h3>
-      ${select("theme","Theme",
-        ["auto","light","dark"],state.theme)}
-    </div>
-
-    <div class="card">
-      <h3>Data backup and restore</h3>
-      <p>Backups include vehicles, photos, maintenance,
-      fuel, care records and reminders.</p>
-
-      <button class="primary" id="exportBackup">
-        Export JSON backup
-      </button>
-
-      <label>Restore My Garage or AutoCare backup
-        <input id="restoreBackup" type="file"
-         accept=".json,application/json">
-      </label>
-
-      <p class="muted">
-        Restore replaces existing data after confirmation.
-        Keep regular backups in your personal iCloud Drive.
-      </p>
-    </div>
-
-    <div class="card">
-      <h3>Privacy and storage</h3>
-      <p>Your records are stored locally on this device.
-      No analytics or uploads are included.</p>
-      <p>Maintenance reminders appear inside the app.
-      Background push notifications are not enabled.</p>
-      <p>Browser storage can be cleared.
-      Export backups regularly.</p>
-      <small>My Garage Version 3.1</small>
-    </div>`;
-}
-
-function render() {
-  document.body.className=state.theme;
-
-  $("vehicleTitle").textContent=
-    vehicle()?.name||"Personal Vehicle Manager";
-
-  $("navigation").innerHTML=tabs.map(([name,icon])=>
-    `<button data-tab="${name}"
-     class="${tab===name?"active":""}">
-      <span>${icon}</span>${name}
-    </button>`
-  ).join("");
-
-  $("content").innerHTML=
-    tab==="Home"?home():
-    tab==="Garage"?garage():
-    tab==="Settings"?settings():
-    historyPage(tab);
-
-  updateCareFields();
-}
-
-function updateCareFields() {
-  const f=$("recordForm");
-  if(f&&$("washFields")) {
-    $("washFields").hidden=
-      f.elements.category.value!=="Car Wash";
-  }
-}
-
-async function editReminder(id) {
-  if(!vehicle()) return;
-
-  const r=state.reminders.find(x=>x.id===id)||{
-    id:uid(),
-    vehicle:vehicle().id,
-    name:"",
-    date:"",
-    km:""
-  };
-
-  const name=prompt("Maintenance reminder",r.name);
-  if(!name?.trim()) return;
-
-  const date=prompt("Due date YYYY-MM-DD, or blank",r.date);
-  if(date===null) return;
-
-  if(date&&(!/^\d{4}-\d{2}-\d{2}$/.test(date)||
-    !Number.isFinite(Date.parse(date)))) {
-    return alert("Invalid date");
-  }
-
-  const km=prompt("Due mileage in km, or blank",r.km);
-  if(km===null) return;
-
-  if(km!==""&&(!Number.isFinite(Number(km))||
-    Number(km)<0)) return alert("Invalid mileage");
-
-  state.reminders=state.reminders.filter(x=>x.id!==r.id);
-
-  state.reminders.push({
-    ...r,name:name.trim(),date,
-    km:km===""?"":Number(km)
-  });
-
-  await commit();
-}
-
-function importLegacy(data) {
-  if(!Array.isArray(data.records) ||
-     !Array.isArray(data.reminders) ||
-     !Number.isFinite(Number(data.km))) {
-    throw Error("Invalid AutoCare backup");
-  }
-
-  const existing=vehicle();
-
-  const v={
-    id:uid(),
-    name:existing?.name||"My Vehicle",
-    km:Number(data.km),
-    photo:existing?.photo||""
-  };
-
-  const mapping={
-    "Engine Oil":"Engine oil and filter",
-    "Brake Pads":"Brake pads and rotors",
-    "Spark Plugs":"Spark plugs",
-    "Transmission Fluid":"Transmission fluid",
-    "Coolant":"Coolant",
-    "Front and Rear Differential Fluids":
-      "Front and rear differential fluids",
-    "Brake booster and Master cylinder":
-      "Brake booster and master cylinder",
-    "Glass Coating":"Glass Care",
-    "Ceramic Coating":"Ceramic Coating"
-  };
-
-  return {
-    vehicles:[v],
-    selected:v.id,
-    theme:state.theme,
-
-    records:data.records.map(r=>{
-      if(!r.name ||
-         !/^\d{4}-\d{2}-\d{2}$/.test(r.date) ||
-         !Number.isFinite(Number(r.km))) {
-        throw Error("Invalid maintenance record");
-      }
-
-      const category=mapping[r.name]||"Other";
-
-      return {
-        id:uid(),
-        vehicle:v.id,
-        type:careCategories.includes(category)?
-          "Care":"Maintenance",
-        category,
-        custom:category==="Other"?r.name:"",
-        date:r.date,
-        km:Number(r.km),
-        cost:r.cost===""||r.cost==null?
-          null:Number(r.cost),
-        parts:r.cost??"",
-        notes:r.notes||"",
-        method:"Not recorded",
-        photos:[]
-      };
-    }),
-
-    reminders:data.reminders.map(r=>({
-      id:uid(),
-      vehicle:v.id,
-      name:r.name,
-      date:r.date||"",
-      km:r.km??""
-    }))
-  };
-}
-
-function validateBackup(data) {
-  if(!Array.isArray(data.vehicles)||
-     !Array.isArray(data.records)||
-     !Array.isArray(data.reminders)) {
-    throw Error("Invalid backup structure");
-  }
-
-  if(!data.vehicles.every(v=>
-    typeof v.id==="string" &&
-    typeof v.name==="string" &&
-    Number.isFinite(v.km) && v.km>=0
-  )) throw Error("Invalid vehicle");
-
-  const ids=new Set(data.vehicles.map(v=>v.id));
-
-  if(!data.records.every(r=>
-    typeof r.id==="string" &&
-    ids.has(r.vehicle) &&
-    /^\d{4}-\d{2}-\d{2}$/.test(r.date) &&
-    Number.isFinite(Number(r.km)) &&
-    ["Maintenance","Fuel","Care"].includes(r.type) &&
-    (r.photos==null||Array.isArray(r.photos))
-  )) throw Error("Invalid record");
-
-  if(!data.reminders.every(r=>
-    typeof r.id==="string" &&
-    typeof r.name==="string" &&
-    ids.has(r.vehicle)
-  )) throw Error("Invalid reminder");
-
-  if(!["auto","light","dark"].includes(data.theme))
-    data.theme="auto";
-
-  return data;
-}
-
-document.addEventListener("click",async event=>{
-  const b=event.target.closest("button");
-  if(!b) return;
-
-  const d=b.dataset;
-
-  if(d.tab) {
-    tab=d.tab;
-    editing=null;
-    render();
-    window.scrollTo(0,0);
-  }
-
-  if(d.vehicle) {
-    state.selected=d.vehicle;
-    await commit();
-  }
-
-  if(d.edit) {
-    editing=state.records.find(r=>r.id===d.edit);
-    render();
-    window.scrollTo(0,0);
-  }
-
-  if(d.delete&&confirm("Delete this record?")) {
-    state.records=state.records.filter(
-      r=>r.id!==d.delete
-    );
-    await commit();
-  }
-
-  if(b.id==="cancelEdit") {
-    editing=null;
-    render();
-  }
-
-  if(b.id==="newVehicle") {
-    const name=prompt("Year, make and model");
-    if(name?.trim()) {
-      const v={id:uid(),name:name.trim(),km:0,photo:""};
-      state.vehicles.push(v);
-      state.selected=v.id;
-      await commit();
-    }
-  }
-
-  if(b.id==="addReminder") await editReminder();
-
-  if(d.remedit) await editReminder(d.remedit);
-
-  if(d.remdelete&&confirm("Delete reminder?")) {
-    state.reminders=state.reminders.filter(
-      r=>r.id!==d.remdelete
-    );
-    await commit();
-  }
-
-  if(b.id==="exportBackup") {
-    const blob=new Blob([
-      JSON.stringify({...state,backupVersion:3},null,2)
-    ],{type:"application/json"});
-
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement("a");
-
-    a.href=url;
-    a.download="MyGarage-"+today()+".json";
-    a.click();
-
-    setTimeout(()=>URL.revokeObjectURL(url),3000);
-  }
+await commit();
+}catch(err){alert("Unable to process record or photo: "+err.message);}
 });
 
-document.addEventListener("submit",async event=>{
-  event.preventDefault();
-
-  const f=event.target;
-  const d=Object.fromEntries(new FormData(f));
-
-  try {
-    if(f.id==="vehicleForm") {
-      let v=vehicle();
-
-      if(!v) {
-        v={id:uid(),photo:""};
-        state.vehicles.push(v);
-        state.selected=v.id;
-      }
-
-      v.name=d.name.trim();
-      v.km=Number(d.km);
-
-      if(d.photo.size)
-        v.photo=await readPhoto(d.photo);
-    }
-
-    if(f.id==="recordForm") {
-      const pictures=[...(editing?.photos||[])];
-
-      for(const file of f.elements.photos.files) {
-        pictures.push(await readPhoto(file));
-      }
-
-      delete d.photos;
-
-      const cost=tab==="Fuel"
-        ? Number(d.litres)*Number(d.price)
-        : d.parts===""&&d.labour===""
-          ? null
-          : Number(d.parts||0)+Number(d.labour||0);
-
-      const r={
-        ...d,
-        id:editing?.id||uid(),
-        vehicle:vehicle().id,
-        type:tab,
-        km:Number(d.km),
-        cost,
-        photos:pictures
-      };
-
-      state.records=state.records.filter(x=>x.id!==r.id);
-      state.records.push(r);
-
-      vehicle().km=Math.max(vehicle().km,r.km);
-    }
-
-    await commit();
-
-  } catch(error) {
-    alert("Unable to process record or photo.");
-  }
+document.addEventListener("change",async e=>{
+const el=e.target;
+if(el.name==="category")updateCareFields();
+if(el.dataset.product&&el.value==="__add__")await addProduct(el.dataset.product,el);
+if(el.name==="theme"){state.theme=el.value;await commit();}
+if(el.id==="restoreBackup"&&el.files[0]){
+try{
+let d=JSON.parse(await el.files[0].text());
+if(!d.vehicles)d=importLegacy(d);
+if(!d.reminders&&d.manualReminders)d.reminders=d.manualReminders;
+d=validateBackup(d);
+if(confirm("Restore "+d.records.length+" records? This replaces current data.")){
+const previous=state;
+state=d;
+try{await save();}catch(err){state=previous;throw err;}
+editing=null;render();alert("Backup restored successfully.");
+}
+}catch(err){alert("Unable to restore: "+err.message);}
+}
 });
 
-document.addEventListener("change",async event=>{
-  const el=event.target;
-
-  if(el.name==="category") updateCareFields();
-
-  if(el.name==="theme") {
-    state.theme=el.value;
-    await commit();
-  }
-
-  if(el.id==="restoreBackup"&&el.files[0]) {
-    try {
-      let data=JSON.parse(await el.files[0].text());
-
-      if(!data.vehicles) data=importLegacy(data);
-
-      if(!data.reminders&&data.manualReminders)
-        data.reminders=data.manualReminders;
-
-      data=validateBackup(data);
-
-      if(confirm(
-        "Restore "+data.records.length+
-        " records? This replaces current data."
-      )) {
-        const previous=state;
-        state=data;
-        try {
-          await save();
-        } catch(error) {
-          state=previous;
-          throw error;
-        }
-        editing=null;
-        render();
-        alert("Backup restored successfully.");
-      }
-    } catch(error) {
-      alert("Unable to restore backup: "+error.message);
-    }
-  }
+document.addEventListener("input",e=>{
+if(e.target.id==="searchHistory"){
+const q=e.target.value.toLowerCase();
+document.querySelectorAll(".history-record").forEach(c=>c.hidden=!c.textContent.toLowerCase().includes(q));
+}
 });
 
-document.addEventListener("input",event=>{
-  if(event.target.id==="searchHistory") {
-    const query=event.target.value.toLowerCase();
-
-    document.querySelectorAll(".history-record")
-      .forEach(card=>{
-        card.hidden=!
-          card.textContent.toLowerCase().includes(query);
-      });
-  }
+window.addEventListener("error",e=>{
+$("content").textContent="Error: "+e.message+" | Line: "+e.lineno;
 });
 
-openDatabase().then(render).catch(error=>{
-  $("content").textContent=
-    "Local storage error: "+String(error);
+window.addEventListener("unhandledrejection",e=>{
+$("content").textContent="Application error: "+String(e.reason);
 });
 
-if("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js")
-    .catch(console.warn);
+openDatabase().then(render).catch(e=>{
+$("content").textContent="Storage error: "+String(e);
+});
+
+if("serviceWorker" in navigator){
+navigator.serviceWorker.register("./sw.js").catch(console.warn);
 }
 </script>
 </body>
 </html>
-
