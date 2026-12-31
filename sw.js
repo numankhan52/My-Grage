@@ -1,4 +1,5 @@
-const CACHE = "my-garage-v3.2";
+const CACHE = "my-garage-v3.3";
+
 
 
 const FILES = [
