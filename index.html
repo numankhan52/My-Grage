@@ -442,6 +442,7 @@ ${state.vehicles.map(x=>`<div class="card">
 <form id="vehicleForm">
 ${field("name","Vehicle name","text",v?.name||"","required")}
 ${field("km","Odometer (km)","number",v?.km??0,'min="0" required')}
+${field("vin","Vehicle Identification Number (VIN)","text",v?.vin||"",'maxlength="17" minlength="17" pattern="[A-HJ-NPR-Za-hj-npr-z0-9]{17}" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase"')}
 <label>Vehicle photo<input type="file" name="photo" accept="image/*"></label>
 ${v?photos([v.photo]):""}
 <button class="primary">Save vehicle</button>
@@ -750,7 +751,9 @@ if(!v){
 v={id:uid(),photo:""};
 state.vehicles.push(v);state.selected=v.id;
 }
-v.name=d.name.trim();v.km=Number(d.km);
+v.name=d.name.trim();
+v.km=Number(d.km);
+v.vin=(d.vin||"").trim().toUpperCase();
 if(d.photo.size)v.photo=await readPhoto(d.photo);
 }
 if(f.id==="recordForm"){
