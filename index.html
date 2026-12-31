@@ -576,12 +576,34 @@ ${(state.products[k]||[]).map(p=>`<p>${esc(p)}
 }
 
 function updateCareFields(){
-const f=$("recordForm"),w=$("washFields");
-if(f&&w){
-const hide=f.elements.category.value!=="Car Wash";
-w.hidden=hide;
-w.querySelectorAll("select").forEach(e=>e.disabled=hide);
-}
+  const f=$("recordForm"),w=$("washFields");
+  if(!f||!w)return;
+
+  const isWash=f.elements.category.value==="Car Wash";
+
+  w.hidden=!isWash;
+  w.querySelectorAll("select").forEach(e=>{
+    e.disabled=!isWash;
+  });
+
+  ["custom","product","parts","months","interval"].forEach(name=>{
+    const input=f.elements[name];
+    if(input){
+      const label=input.closest("label");
+      if(label)label.hidden=isWash;
+      input.disabled=isWash;
+    }
+  });
+
+  const labour=f.elements.labour;
+  if(labour){
+    const label=labour.closest("label");
+    if(label&&label.firstChild){
+      label.firstChild.textContent=isWash
+        ?"Car wash cost (CAD)"
+        :"Labour cost (CAD)";
+    }
+  }
 }
 
 function render(){
@@ -736,7 +758,12 @@ if(d.prewash==="__add__"||d.shampoo==="__add__")return alert("Select a valid pro
 const pics=[...(editing?.photos||[])];
 for(const file of f.elements.photos.files)pics.push(await readPhoto(file));
 delete d.photos;
-const cost=tab==="Fuel"?Number(d.litres)*Number(d.price):d.parts===""&&d.labour===""?null:Number(d.parts||0)+Number(d.labour||0);
+const cost=tab==="Fuel"
+  ? Number(d.litres)*Number(d.price)
+  : (d.parts??"")===""&&(d.labour??"")===""
+    ? null
+    : Number(d.parts||0)+Number(d.labour||0);
+
 const r={...d,id:editing?.id||uid(),vehicle:vehicle().id,type:tab,km:Number(d.km),cost,photos:pics};
 state.records=state.records.filter(x=>x.id!==r.id);
 state.records.push(r);
