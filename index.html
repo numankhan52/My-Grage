@@ -167,19 +167,53 @@ input[type="date"]::-webkit-date-and-time-value{
 }
 
 </style>
+
+<link rel="stylesheet" href="./premium.css">
+
 </head>
 <body class="auto">
 <header>
-<h1>My Garage</h1>
-<div id="vehicleTitle">Personal Vehicle Manager</div>
+
+  <div class="premium-header">
+
+    <button type="button"
+      class="header-action"
+      id="headerGarage"
+      data-tab="Garage"
+      aria-label="My Vehicles">
+    </button>
+
+    <div class="premium-header-title">
+      My Garage
+    </div>
+
+    <button type="button"
+      class="header-action"
+      id="headerBell"
+      data-showreminders="true"
+      aria-label="Maintenance reminders">
+    </button>
+
+  </div>
+
+  <div id="vehicleTitle" hidden>
+    Personal Vehicle Manager
+  </div>
+
 </header>
 <main id="content">Loading...</main>
 <nav id="navigation"></nav>
 
+<script src="./icons.js"></script>
 <script src="./purchases.js"></script>
 <script src="./home.js"></script>
+<script src="./garage.js"></script>
+<script src="./service.js"></script>
+<script src="./fuel.js"></script>
 <script src="./expenses.js"></script>
 <script src="./care.js"></script>
+<script src="./photos.js"></script>
+<script src="./settings.js"></script>
 
 <script>
 "use strict";
@@ -686,32 +720,102 @@ function updateCareFields(){
 }
   
 function render(){
+
   document.body.className=state.theme;
 
-  $("vehicleTitle").textContent=
-    vehicle()?.name||"Personal Vehicle Manager";
+  const v=vehicle();
 
-  $("navigation").innerHTML=tabs.map(([n,i])=>
-    `<button data-tab="${n}"
-      class="${tab===n?"active":""}">
-      <span>${i}</span>
-      ${n==="Maintenance"?"Service":n}
-    </button>`
-  ).join("");
+  $("vehicleTitle").textContent=
+    v?.name||"Personal Vehicle Manager";
+
+  // Premium header icons
+
+  $("headerGarage").innerHTML=
+    garageIcon("Garage",25);
+
+  const reminders=v?premiumReminders():[];
+
+  const alertCount=reminders.filter(r=>{
+
+    const s=status(r.date,r.km)[0];
+
+    return s==="Due soon"||
+      s==="Due or overdue";
+
+  }).length;
+
+  $("headerBell").innerHTML=`
+    ${garageIcon("Bell",24)}
+
+    ${alertCount>0?`
+      <span class="notification-count">
+        ${alertCount}
+      </span>
+    `:""}
+  `;
+
+  // Premium floating navigation
+
+  $("navigation").innerHTML=tabs.map(([n])=>`
+
+    <button type="button"
+      data-tab="${n}"
+      class="${tab===n?"active":""}"
+      aria-current="${tab===n?"page":"false"}">
+
+      ${garageIcon(n,24)}
+
+      <span>
+        ${n==="Maintenance"?"Service":n}
+      </span>
+
+    </button>
+
+  `).join("");
+
+  // Premium page selection
 
   $("content").innerHTML=
-    tab==="Home"?newHome():
-    tab==="Garage"?garage():
-    tab==="Care"?carePage35():
-    tab==="Expenses"?expensesPage():
-    tab==="Settings"?settings():
-    historyPage(tab);
+
+    tab==="Home"
+      ?newHome():
+
+    tab==="Garage"
+      ?premiumGarage():
+
+    tab==="Maintenance"
+      ?premiumServicePage():
+
+    tab==="Fuel"
+      ?premiumFuelPage():
+
+    tab==="Care"
+      ?carePage35():
+
+    tab==="Expenses"
+      ?expensesPage():
+
+    tab==="Settings"
+      ?premiumSettings():
+
+    newHome();
+
+  // Initialize page-specific controls
 
   if(tab==="Care"){
+
     prepareCareForm35();
+
   }else{
+
     updateCareFields();
   }
+
+  if(tab==="Fuel"){
+
+    premiumFuelLiveCost();
+  }
+
 }
 
 async function addProduct(name,el=null){
@@ -845,15 +949,8 @@ e.preventDefault();
 const f=e.target,d=Object.fromEntries(new FormData(f));
 try{
 if(f.id==="vehicleForm"){
-let v=vehicle();
-if(!v){
-v={id:uid(),photo:""};
-state.vehicles.push(v);state.selected=v.id;
-}
-v.name=d.name.trim();
-v.km=Number(d.km);
-v.vin=(d.vin||"").trim().toUpperCase();
-if(d.photo.size)v.photo=await readPhoto(d.photo);
+  await savePremiumVehicle(f);
+  return;
 }
 if(f.id==="recordForm"){
 if(d.prewash==="__add__"||d.shampoo==="__add__")return alert("Select a valid product");
