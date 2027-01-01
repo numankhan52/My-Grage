@@ -362,9 +362,8 @@ function imageOK(v){
 return typeof v==="string"&&/^data:image\/(jpeg|png|webp);base64,/.test(v);
 }
 
-function photos(a=[]){
-return (a||[]).filter(imageOK).map(src=>
-`<img class="thumbnail" src="${esc(src)}">`).join("");
+function photos(a=[],editable=false){
+  return premiumPhotos(a,editable);
 }
 
 function readPhoto(file){
@@ -579,7 +578,7 @@ ${type==="Care"?purchaseFields(r):""}
 ${type==="Care"?careRoutineFields(r):""}
 ${notes(r.notes)}
 <label>Receipts and photos<input type="file" name="photos" accept="image/*" multiple></label>
-${photos(r.photos)}
+${photos(r.photos,!!editing)}
 <button class="primary">Save record</button>
 ${editing?'<button type="button" id="cancelEdit">Cancel</button>':""}
 </form></div>`;
@@ -612,8 +611,20 @@ ${r.interval?`<p>Next mileage: ${(Number(r.km)+Number(r.interval)).toLocaleStrin
 ${careActivityDetails(r)}
 ${purchaseDetails(r)}
 ${photos(r.photos)}
-<button data-edit="${esc(r.id)}">Edit</button>
-<button class="danger" data-delete="${esc(r.id)}">Delete</button>
+<button type="button"
+  data-edit="${esc(r.id)}">
+
+  ${garageIcon("Edit",17)} Edit
+
+</button>
+
+<button type="button"
+  class="danger"
+  data-delete="${esc(r.id)}">
+
+  ${garageIcon("Delete",17)} Delete
+
+</button>
 </div>`;
 }
 
@@ -937,10 +948,47 @@ state.products[d.kind]=state.products[d.kind].filter(p=>p!==d.removeproduct);
 await commit();
 }
 if(b.id==="exportBackup"){
-const blob=new Blob([JSON.stringify({...state,backupVersion:3},null,2)],{type:"application/json"});
-const url=URL.createObjectURL(blob),a=document.createElement("a");
-a.href=url;a.download="MyGarage-"+today()+".json";a.click();
-setTimeout(()=>URL.revokeObjectURL(url),3000);
+
+  const previousBackup=state.lastBackup;
+
+  state.lastBackup=new Date().toISOString();
+
+  try{
+
+    const blob=new Blob([
+      JSON.stringify({
+        ...state,
+        backupVersion:4
+      },null,2)
+    ],{
+      type:"application/json"
+    });
+
+    const url=URL.createObjectURL(blob);
+
+    const a=document.createElement("a");
+
+    a.href=url;
+
+    a.download="MyGarage-v4-"+today()+".json";
+
+    a.click();
+
+    setTimeout(()=>{
+      URL.revokeObjectURL(url);
+    },3000);
+
+    await save();
+
+    render();
+
+  }catch(error){
+
+    state.lastBackup=previousBackup;
+
+    alert("Unable to complete backup export: "+
+      error.message);
+  }
 }
 });
 
@@ -1030,6 +1078,14 @@ if(tab==="Care"){
   careSelectedCategory=careCategoryKey(r.category);
   careExpanded.add(careSelectedCategory);
   careFormVisible=false;
+}
+
+if(tab==="Maintenance"){
+  serviceFormVisible=false;
+}
+
+if(tab==="Fuel"){
+  fuelFormVisible=false;
 }
 
 }
