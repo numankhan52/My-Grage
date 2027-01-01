@@ -594,11 +594,46 @@ function newHome(){
   const oil=dashboardOil(reminders);
 
   return `
-    ${premiumVehicleHero(v)}
+  ${premiumVehicleHero(v)}
 
-    ${premiumAlertBanner(reminders)}
+${premiumAlertBanner(reminders)}
 
-    ${premiumQuickActions()}
+${state.backupReminder!==false &&
+  (premiumBackupDays()===null ||
+   premiumBackupDays()>=30)?`
+
+  <div class="maintenance-alert">
+
+    <div class="icon-label">
+
+      ${garageIcon("Backup",22)}
+
+      <strong>Backup recommended</strong>
+
+    </div>
+
+    <p>
+
+      ${premiumBackupDays()===null
+        ?"No backup export date has been recorded."
+        :"Your last backup export was "+
+          premiumBackupDays()+" days ago."}
+
+    </p>
+
+    <button type="button"
+      class="secondary"
+      data-tab="Settings">
+
+      Open backup settings
+
+    </button>
+
+  </div>
+
+`:""}
+
+${premiumQuickActions()}
 
     <div class="grid">
       ${premiumFuelTile()}
