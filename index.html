@@ -162,6 +162,9 @@ margin:5px
 <nav id="navigation"></nav>
 
 <script src="./purchases.js"></script>
+<script src="./home.js"></script>
+<script src="./expenses.js"></script>
+<script src="./care.js"></script>
 
 <script>
 "use strict";
@@ -202,10 +205,11 @@ const categories=[
 
 const careCategories=[
 "Car Wash",
-"Ceramic Coating",
-"Glass Care",
 "Interior Care",
-"Detailing Products & Accessories"
+"Exterior Care",
+"Detailing Products & Accessories",
+"Ceramic Coating",
+"Glass Care"
 ];
 
 const defaultProducts={
@@ -228,6 +232,7 @@ const tabs=[
 ["Maintenance","🔧"],
 ["Fuel","⛽"],
 ["Care","✨"],
+["Expenses","💰"],
 ["Settings","⚙️"]
 ];
 
@@ -522,6 +527,7 @@ return `<div class="card">
 <form id="recordForm">
 ${f}
 ${type==="Care"?purchaseFields(r):""}
+${type==="Care"?careRoutineFields(r):""}
 ${notes(r.notes)}
 <label>Receipts and photos<input type="file" name="photos" accept="image/*" multiple></label>
 ${photos(r.photos)}
@@ -554,6 +560,7 @@ ${[
 ${r.notes?`<p class="notes">${esc(r.notes)}</p>`:""}
 ${r.months?`<p>Next date: ${addMonths(r.date,r.months)}</p>`:""}
 ${r.interval?`<p>Next mileage: ${(Number(r.km)+Number(r.interval)).toLocaleString()} km</p>`:""}
+${careActivityDetails(r)}
 ${purchaseDetails(r)}
 ${photos(r.photos)}
 <button data-edit="${esc(r.id)}">Edit</button>
@@ -610,7 +617,7 @@ ${(state.products[k]||[]).map(p=>`<p>${esc(p)}
 <p>Records are stored locally. No analytics or uploads are included.</p>
 <p>Reminders appear inside the app. Background notifications are not enabled.</p>
 <p>Export backups regularly to personal iCloud Drive.</p>
-<small>My Garage Version 3.4</small></div>`;
+<small>My Garage Version 3.5</small></div>`;
 }
 
 function updateCareFields(){
@@ -660,14 +667,36 @@ function updateCareFields(){
   }
 
   updatePurchaseFields();
+  updateRoutineFields();
 }
   
 function render(){
-document.body.className=state.theme;
-$("vehicleTitle").textContent=vehicle()?.name||"Personal Vehicle Manager";
-$("navigation").innerHTML=tabs.map(([n,i])=>`<button data-tab="${n}" class="${tab===n?"active":""}"><span>${i}</span>${n}</button>`).join("");
-$("content").innerHTML=tab==="Home"?home():tab==="Garage"?garage():tab==="Settings"?settings():historyPage(tab);
-updateCareFields();
+  document.body.className=state.theme;
+
+  $("vehicleTitle").textContent=
+    vehicle()?.name||"Personal Vehicle Manager";
+
+  $("navigation").innerHTML=tabs.map(([n,i])=>
+    `<button data-tab="${n}"
+      class="${tab===n?"active":""}">
+      <span>${i}</span>
+      ${n==="Maintenance"?"Service":n}
+    </button>`
+  ).join("");
+
+  $("content").innerHTML=
+    tab==="Home"?newHome():
+    tab==="Garage"?garage():
+    tab==="Care"?carePage35():
+    tab==="Expenses"?expensesPage():
+    tab==="Settings"?settings():
+    historyPage(tab);
+
+  if(tab==="Care"){
+    prepareCareForm35();
+  }else{
+    updateCareFields();
+  }
 }
 
 async function addProduct(name,el=null){
@@ -819,7 +848,22 @@ const isPurchase=
   tab==="Care" &&
   d.category===PURCHASE_CATEGORY;
 
+const isRoutine=
+  tab==="Care" &&
+  !!careActivities35[d.category];
+
+const activities=isRoutine
+  ? selectedCareActivities()
+  : [];
+
+if(isRoutine && activities.length===0){
+  return alert("Select at least one activity.");
+}
+
+delete d.careActivity;
+
 let purchase=null;
+
 
 if(isPurchase){
   purchase=calculatePurchase();
@@ -860,14 +904,22 @@ const r={
   km:isPurchase
     ? vehicle().km
     : Number(d.km),
-  cost,
-  photos:pics,
-  ...(isPurchase?{purchase}:{})
+cost,
+photos:pics,
+...(isPurchase?{purchase}:{}),
+...(isRoutine?{activities}:{})
 };
 
 state.records=state.records.filter(x=>x.id!==r.id);
 state.records.push(r);
 vehicle().km=Math.max(vehicle().km,r.km);
+
+if(tab==="Care"){
+  careSelectedCategory=careCategoryKey(r.category);
+  careExpanded.add(careSelectedCategory);
+  careFormVisible=false;
+}
+
 }
 await commit();
 }catch(err){alert("Unable to process record or photo: "+err.message);}
