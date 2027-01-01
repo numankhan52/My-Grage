@@ -151,6 +151,21 @@ margin:5px
 .muted{opacity:.75}
 .notes{white-space:pre-wrap}
 [hidden]{display:none!important}
+input[type="date"]{
+  display:block;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  -webkit-appearance:none;
+  appearance:none;
+}
+
+input[type="date"]::-webkit-date-and-time-value{
+  text-align:left;
+  min-width:0;
+}
+
 </style>
 </head>
 <body class="auto">
