@@ -1,23 +1,22 @@
-const CACHE = "my-garage-v3.5.1";
+const CACHE = "my-garage-v4.0";
 
 const FILES = [
   "./",
   "./index.html",
   "./manifest.json",
   "./icon.svg",
-  "./purchases.js",
+  "./icons.js",
+  "./premium.css",
   "./home.js",
+  "./garage.js",
+  "./service.js",
+  "./fuel.js",
+  "./care.js",
   "./expenses.js",
-  "./care.js"
+  "./purchases.js",
+  "./photos.js",
+  "./settings.js"
 ];
-
-self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE)
-      .then(cache => cache.addAll(FILES))
-      .then(() => self.skipWaiting())
-  );
-});
 
 self.addEventListener("activate", event => {
   event.waitUntil(
