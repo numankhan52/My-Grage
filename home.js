@@ -669,12 +669,22 @@ document.addEventListener("click",e=>{
 
     }else if(action==="Odometer"){
 
-      tab="Garage";
+  tab="Garage";
 
-    }else{
+}else if(action==="Maintenance"){
 
-      tab=action;
-    }
+  tab="Maintenance";
+  serviceFormVisible=true;
+
+}else if(action==="Fuel"){
+
+  tab="Fuel";
+  fuelFormVisible=true;
+
+}else{
+
+  tab=action;
+}
 
     render();
 
