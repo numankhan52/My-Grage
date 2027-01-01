@@ -1,11 +1,14 @@
-const CACHE = "my-garage-v3.4";
+const CACHE = "my-garage-v3.5";
 
 const FILES = [
   "./",
   "./index.html",
   "./manifest.json",
   "./icon.svg",
-  "./purchases.js"
+  "./purchases.js",
+  "./home.js",
+  "./expenses.js",
+  "./care.js"
 ];
 
 self.addEventListener("install", event => {
