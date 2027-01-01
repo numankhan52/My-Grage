@@ -6,9 +6,9 @@ let expenseTo="";
 let expenseYear=new Date().getFullYear();
 
 const expenseGroups=[
-  ["Maintenance","🔧 Maintenance Expenses","#60a5fa"],
-  ["Care","✨ Car Care Expenses","#2dd4bf"],
-  ["Fuel","⛽ Fuel Expenses","#fbbf24"]
+  ["Maintenance","Maintenance Expenses","#60a5fa"],
+  ["Care","Car Care Expenses","#2dd4bf"],
+  ["Fuel","Fuel Expenses","#fbbf24"]
 ];
 
 function expenseKnown(r){
@@ -206,51 +206,119 @@ function expenseBreakdown(type,a){
 }
 
 function expenseTiles(a){
+
   const grand=expenseTotal(a);
 
   return expenseGroups.map(([type,title,color])=>{
+
     const rows=a.filter(r=>r.type===type);
+
     const amount=expenseTotal(rows);
-    const missing=rows.filter(r=>!expenseKnown(r)).length;
 
-    const share=grand>0?
-      Math.min(100,Math.max(0,amount/grand*100)):0;
+    const missing=rows.filter(
+      r=>!expenseKnown(r)
+    ).length;
 
-    return `<details class="card">
-      <summary style="cursor:pointer">
-        <div style="display:flex;
-          justify-content:space-between;
-          align-items:center;gap:10px">
-          <strong>${title}</strong>
-          <strong>${money(amount)}</strong>
-        </div>
+    const share=grand>0
+      ?Math.min(100,Math.max(0,amount/grand*100))
+      :0;
 
-        <div style="height:8px;
-          background:var(--border);
-          border-radius:10px;
-          margin:15px 0 8px;
-          overflow:hidden">
+    return `
 
-          <div style="height:100%;
-            width:${share}%;
-            background:${color};
-            border-radius:10px">
+      <details class="card expense-tile">
+
+        <summary>
+
+          <div class="premium-row">
+
+            <div class="icon-label">
+
+              <span style="color:${color}">
+
+                ${garageIcon(type,25)}
+
+              </span>
+
+              <strong style="font-size:17px">
+
+                ${esc(title)}
+
+              </strong>
+
+            </div>
+
+            <span class="chevron">
+
+              ${garageIcon("Chevron",18)}
+
+            </span>
+
           </div>
+
+          <div class="metric"
+            style="margin-top:18px">
+
+            ${money(amount)}
+
+          </div>
+
+          <div class="progress-track">
+
+            <div class="progress-fill"
+              style="
+                width:${share}%;
+                background:${color}">
+
+            </div>
+
+          </div>
+
+          <div class="premium-row">
+
+            <small>
+
+              ${share.toFixed(1)}%
+              of recorded expenses
+
+            </small>
+
+            <span class="status-badge badge-neutral">
+
+              ${rows.length} records
+
+            </span>
+
+          </div>
+
+        </summary>
+
+        <div style="
+          border-top:1px solid var(--border);
+          margin-top:18px;
+          padding-top:15px">
+
+          ${expenseBreakdown(type,rows)}
+
+          ${missing?`
+
+            <p>
+
+              <span class="status-badge badge-warning">
+
+                ${missing} unrecorded cost(s)
+
+              </span>
+
+            </p>
+
+          `:""}
+
         </div>
 
-        <small>
-          ${share.toFixed(1)}% of recorded expenses
-        </small>
-      </summary>
+      </details>
 
-      <div style="margin-top:18px">
-        ${expenseBreakdown(type,rows)}
+    `;
 
-        <p><small>
-          ${missing} record(s) with unrecorded costs
-        </small></p>
-      </div>
-    </details>`;
   }).join("");
 }
 
@@ -359,40 +427,139 @@ function expenseChart(){
 }
 
 function expenseHistory(a){
+
   return a.map(r=>`
-    <div class="card"
-      style="padding:14px">
 
-      <div style="display:flex;
-        justify-content:space-between;
-        align-items:center;gap:10px">
+    <details class="card expense-record">
 
-        <strong>${esc(expenseCategory(r))}</strong>
+      <summary>
 
-        <strong>
-          ${expenseKnown(r)?
-            money(r.cost):"—"}
-        </strong>
+        <div class="premium-row">
+
+          <div class="icon-label">
+
+            <span style="color:var(--blue)">
+
+              ${garageIcon(r.type,22)}
+
+            </span>
+
+            <strong>
+
+              ${esc(expenseCategory(r))}
+
+            </strong>
+
+          </div>
+
+          <span class="chevron">
+
+            ${garageIcon("Chevron",18)}
+
+          </span>
+
+        </div>
+
+        <p class="muted">
+
+          ${dashboardDate(r.date)}
+
+          ·
+
+          ${r.type==="Care"
+            ?"Car Care":
+            esc(r.type)}
+
+        </p>
+
+        <div class="premium-row">
+
+          ${!expenseKnown(r)?`
+
+            <span class="status-badge badge-warning">
+
+              Cost not recorded
+
+            </span>
+
+          `:`
+
+            <strong style="font-size:20px">
+
+              ${money(r.cost)}
+
+            </strong>
+
+          `}
+
+          ${r.method?`
+
+            <span class="status-badge badge-neutral">
+
+              ${esc(r.method)}
+
+            </span>
+
+          `:""}
+
+        </div>
+
+      </summary>
+
+      <div style="
+        border-top:1px solid var(--border);
+        margin-top:15px;
+        padding-top:15px">
+
+        ${r.purchase?.retailer?`
+
+          <p>
+
+            <small>Purchased from</small>
+
+          </p>
+
+          <strong>
+
+            ${esc(r.purchase.retailer)}
+
+          </strong>
+
+        `:""}
+
+        ${purchaseDetails(r)}
+
+        ${careActivityDetails(r)}
+
+        ${r.notes?`
+
+          <h3>Notes</h3>
+
+          <p class="notes">
+
+            ${esc(r.notes)}
+
+          </p>
+
+        `:""}
+
+        ${photos(r.photos)}
+
       </div>
 
-      <p><small>
-        ${dashboardDate(r.date)} ·
-        ${r.type==="Care"?
-          "Car Care":esc(r.type)}
-      </small></p>
+    </details>
 
-      ${r.purchase?.retailer?`
-        <small>${esc(r.purchase.retailer)}</small>
-      `:""}
+  `).join("")||
 
-      ${!expenseKnown(r)?`
-        <small class="amber">
-          Cost not recorded
-        </small>
-      `:""}
-    </div>`
-  ).join("")||
-    '<div class="card">No records in this period.</div>';
+    `<div class="card">
+
+      <p class="muted">
+
+        No expense records in this period.
+
+      </p>
+
+    </div>`;
 }
 
 function expensesPage(){
