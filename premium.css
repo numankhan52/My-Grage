@@ -780,5 +780,88 @@ details[open] > summary .chevron {
     transition: none;
   }
 }
+/* FINAL PREMIUM REFINEMENTS */
 
+nav button span {
+  display: block;
+  font-size: 10px;
+  line-height: 1.2;
+  margin: 0;
+  white-space: nowrap;
+}
+
+nav button {
+  min-height: 54px;
+}
+
+.premium-row > * {
+  min-width: 0;
+}
+
+.icon-label {
+  min-width: 0;
+}
+
+.status-badge {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Keep nested history cards clean */
+
+.service-record > div > .card,
+.fuel-record > div > .card {
+  padding: 0;
+  margin: 0;
+  background: transparent;
+}
+
+/* Consistent form buttons */
+
+form button.primary {
+  margin-top: 16px;
+  min-height: 46px;
+}
+
+/* Improve readability of date fields */
+
+input[type="date"] {
+  min-height: 46px;
+  text-align: left;
+}
+
+body.dark {
+  color-scheme: dark;
+}
+
+body.light {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  body.auto {
+    color-scheme: dark;
+  }
+}
+
+/* Compact navigation on smaller iPhones */
+
+@media (max-width: 380px) {
+  nav button span {
+    font-size: 9px;
+  }
+
+  .status-badge {
+    font-size: 10px;
+    padding: 4px 7px;
+  }
+
+  .premium-row {
+    gap: 8px;
+  }
+
+  .vehicle-odometer {
+    font-size: 21px;
+  }
+}
 /* End of premium.css */
