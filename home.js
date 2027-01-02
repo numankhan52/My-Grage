@@ -714,8 +714,6 @@ function newHome(){
   return `
   ${premiumVehicleHero(v)}
 
-${premiumAlertBanner(reminders)}
-
 
 ${premiumQuickActions()}
 
