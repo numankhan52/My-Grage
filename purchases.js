@@ -3,8 +3,20 @@
 const PURCHASE_CATEGORY = "Detailing Products & Accessories";
 
 function purchaseRow(item = {}) {
-  return `<div class="card purchase-item"
-    style="border:1px solid var(--border)">
+  return `<div class="card purchase-item premium-purchase-item">
+
+    <div class="premium-row purchase-item-heading">
+      <div class="purchase-product-label">
+  <span class="purchase-item-number">1</span>
+  <strong>Product</strong>
+</div>
+
+      <button type="button"
+        class="danger remove-purchase-item"
+        aria-label="Remove product">
+        ${garageIcon("Delete",18)}
+      </button>
+    </div>
 
     <label>Product brand and name
       <input class="item-name" type="text"
@@ -32,95 +44,177 @@ function purchaseRow(item = {}) {
       </label>
     </div>
 
-    <p>Line total:
+    <div class="premium-row purchase-line-total">
+      <span>Line total</span>
       <strong class="item-total">$0.00</strong>
-    </p>
+    </div>
 
-    <button type="button"
-      class="danger remove-purchase-item">
-      Remove product
-    </button>
   </div>`;
 }
 
 function purchaseFields(r = {}) {
+
   const p = r.purchase || {};
   const items = p.items?.length ? p.items : [{}];
 
   return `<div id="purchaseFields" hidden>
 
-    <h3>Purchase information</h3>
+    <div class="card purchase-information">
 
-    ${field("retailer","Purchased from",
-      "text",p.retailer || "")}
+      <h3>Purchase information</h3>
 
-    ${field("invoice","Order / invoice number",
-      "text",p.invoice || "")}
+      <div class="purchase-information-grid">
 
-    <h3>Products purchased</h3>
+        ${field("retailer","Purchased from",
+          "text",p.retailer || "")}
+
+        ${field("invoice","Order / invoice number",
+          "text",p.invoice || "")}
+
+      </div>
+
+    </div>
+
+    <h3 class="purchase-section-heading">
+      Products purchased
+    </h3>
 
     <div id="purchaseItems">
       ${items.map(purchaseRow).join("")}
     </div>
 
-    <button type="button" id="addPurchaseItem"
-      class="primary">
-      + Add another product
+    <button type="button"
+      id="addPurchaseItem"
+      class="purchase-add-button">
+
+      ${garageIcon("Plus",20)}
+      Add another product
+
     </button>
 
-    <h3 style="margin-top:24px">
+    <h3 class="purchase-section-heading">
       Purchase cost summary
     </h3>
 
-    ${field("discount","Discount (CAD)",
-      "number",p.discount ?? 0,
-      'min="0" step="0.01"')}
+    <div class="purchase-cost-grid">
 
-    ${field("shipping","Shipping (CAD)",
-      "number",p.shipping ?? 0,
-      'min="0" step="0.01"')}
+      ${field("discount","Discount (CAD)",
+        "number",p.discount ?? 0,
+        'min="0" step="0.01"')}
 
-    ${field("taxRate","HST rate (%)",
-      "number",p.taxRate ?? 13,
-      'min="0" max="100" step="0.01"')}
+      ${field("shipping","Shipping (CAD)",
+        "number",p.shipping ?? 0,
+        'min="0" step="0.01"')}
 
-    <div class="card"
-      style="border:1px solid var(--border)">
+      ${field("taxRate","HST rate (%)",
+        "number",p.taxRate ?? 13,
+        'min="0" max="100" step="0.01"')}
 
-      <p>Subtotal:
-        <strong id="purchaseSubtotal">$0.00</strong>
-      </p>
-
-      <p>Discount:
-        <strong id="purchaseDiscount">$0.00</strong>
-      </p>
-
-      <p>Shipping:
-        <strong id="purchaseShipping">$0.00</strong>
-      </p>
-
-      <p>HST:
-        <strong id="purchaseTax">$0.00</strong>
-      </p>
-
-      <hr>
-
-      <p>Grand total (CAD)</p>
-      <div class="metric green"
-        id="purchaseGrandTotal">$0.00</div>
     </div>
 
-    ${field("invoiceTotal",
-      "Actual invoice total (optional override)",
-      "number",p.invoiceTotal ?? "",
-      'min="0" step="0.01"')}
+    <div class="card purchase-summary">
+
+      <div class="purchase-summary-row">
+
+        <span>Subtotal</span>
+
+        <strong id="purchaseSubtotal">
+          $0.00
+        </strong>
+
+      </div>
+
+      <div class="purchase-summary-row">
+
+        <span>Discount</span>
+
+        <strong id="purchaseDiscount">
+          $0.00
+        </strong>
+
+      </div>
+
+      <div class="purchase-summary-row">
+
+        <span>Shipping</span>
+
+        <strong id="purchaseShipping">
+          $0.00
+        </strong>
+
+      </div>
+
+      <div class="purchase-summary-row">
+
+        <span>HST</span>
+
+        <strong id="purchaseTax">
+          $0.00
+        </strong>
+
+      </div>
+
+      <div class="purchase-summary-total">
+
+        <strong>Grand total (CAD)</strong>
+
+        <strong class="green"
+          id="purchaseGrandTotal">
+
+          $0.00
+
+        </strong>
+
+      </div>
+
+    </div>
+
+    <details class="card purchase-optional-card"
+      ${p.invoiceTotal != null &&
+        p.invoiceTotal !== "" ? "open" : ""}>
+
+      <summary class="premium-row">
+
+        <span class="icon-label">
+
+          ${garageIcon("Edit",20)}
+
+          <span>
+            Invoice total override (CAD)
+            <br>
+            <small>Optional</small>
+          </span>
+
+        </span>
+
+        <span class="chevron">
+          ${garageIcon("Chevron",18)}
+        </span>
+
+      </summary>
+
+      <div style="margin-top:14px">
+
+        ${field("invoiceTotal",
+          "Actual invoice total",
+          "number",p.invoiceTotal ?? "",
+          'min="0" step="0.01"')}
+
+        <small class="muted">
+          Leave blank to use the automatically
+          calculated grand total.
+        </small>
+
+      </div>
+
+    </details>
 
     <small class="muted">
-      Leave blank to use the automatically
-      calculated grand total.
       Enter 0% HST if no tax was charged.
     </small>
+
   </div>`;
+
 }
 
 function purchaseNumber(value) {
@@ -134,7 +228,22 @@ function purchaseRound(value) {
 
 function calculatePurchase() {
   const box = $("purchaseFields");
-  if (!box) return null;
+if (!box) return null;
+
+/* Automatically number product entries */
+
+box.querySelectorAll(".purchase-item")
+  .forEach((row,index) => {
+
+    const number = row.querySelector(
+      ".purchase-item-number"
+    );
+
+    if (number) {
+      number.textContent = index + 1;
+    }
+
+  });
 
   const form = $("recordForm");
 
@@ -190,7 +299,10 @@ function calculatePurchase() {
   const grandTotal = invoiceTotal ?? calculatedTotal;
 
   $("purchaseSubtotal").textContent = money(subtotal);
-  $("purchaseDiscount").textContent = money(discount);
+  $("purchaseDiscount").textContent =
+  discount > 0
+    ? "−" + money(discount)
+    : money(0);
   $("purchaseShipping").textContent = money(shipping);
   $("purchaseTax").textContent = money(tax);
   $("purchaseGrandTotal").textContent = money(grandTotal);

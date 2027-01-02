@@ -1,23 +1,41 @@
-const CACHE = "my-garage-v3.5.1";
+const CACHE = "my-garage-v4.0.0";
 
 const FILES = [
   "./",
   "./index.html",
   "./manifest.json",
   "./icon.svg",
-  "./purchases.js",
+  "./icons.js",
+  "./premium.css",
   "./home.js",
+  "./mazda-cx9.png",
+  "./garage.js",
+  "./service.js",
+  "./fuel.js",
+  "./care.js",
   "./expenses.js",
-  "./care.js"
+  "./purchases.js",
+  "./photos.js",
+  "./settings.js"
 ];
+
+/* INSTALL APPLICATION CACHE */
 
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => cache.addAll(FILES))
+      .then(cache =>
+        cache.addAll(
+          FILES.map(file =>
+            new Request(file, { cache: "reload" })
+          )
+        )
+      )
       .then(() => self.skipWaiting())
   );
 });
+
+/* REMOVE OLD PRODUCTION CACHES */
 
 self.addEventListener("activate", event => {
   event.waitUntil(
@@ -32,7 +50,10 @@ self.addEventListener("activate", event => {
   );
 });
 
+/* NETWORK FIRST WITH OFFLINE FALLBACK */
+
 self.addEventListener("fetch", event => {
+
   const url = new URL(event.request.url);
 
   if (
@@ -42,25 +63,49 @@ self.addEventListener("fetch", event => {
   ) return;
 
   event.respondWith(
-    fetch(event.request)
-      .then(response => {
+    (async () => {
+
+      const cache = await caches.open(CACHE);
+
+      try {
+
+        const response = await fetch(event.request);
+
         if (response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE).then(cache =>
-            cache.put(event.request, copy)
-          );
+          try {
+            await cache.put(
+              event.request,
+              response.clone()
+            );
+          } catch (error) {
+            console.warn("Cache update failed", error);
+          }
         }
+
         return response;
-      })
-      .catch(async () => {
-        const cached = await caches.match(event.request);
+
+      } catch (error) {
+
+        const cached = await cache.match(
+          event.request
+        );
+
         if (cached) return cached;
 
         if (event.request.mode === "navigate") {
-          return caches.match("./index.html");
+
+          const fallback = await cache.match(
+            "./index.html"
+          );
+
+          if (fallback) return fallback;
         }
 
         return Response.error();
-      })
+      }
+
+    })()
   );
 });
+
+// End of sw.js

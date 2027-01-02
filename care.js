@@ -1,13 +1,15 @@
 "use strict";
 
+/* MY GARAGE 4.0 - PREMIUM CARE DASHBOARD */
+
 const careTiles35=[
-  ["Car Wash","Car Wash","🫧"],
-  ["Interior Care","Interior Care","🧹"],
-  ["Exterior Care","Exterior Care","🚘"],
+  ["Car Wash","Car Wash","Wash"],
+  ["Interior Care","Interior Care","Interior"],
+  ["Exterior Care","Exterior Care","Exterior"],
   ["Detailing Products & Accessories",
-   "Detailing Products & Accessories","🛍️"],
-  ["Ceramic Coating","Ceramic Coating","✨"],
-  ["Glass Care","Glass Coating","💧"]
+   "Detailing Products & Accessories","Shopping"],
+  ["Ceramic Coating","Ceramic Coating","Ceramic"],
+  ["Glass Care","Glass Coating","Glass"]
 ];
 
 const careActivities35={
@@ -20,6 +22,7 @@ const careActivities35={
     "Interior glass cleaning",
     "Other"
   ],
+
   "Exterior Care":[
     "Drying aid application",
     "Ceramic detailer application",
@@ -36,16 +39,19 @@ let careSelectedCategory="Car Wash";
 let careExpanded=new Set();
 
 function careCategoryKey(category){
+
   return category==="Glass Coating"
     ?"Glass Care":category;
 }
 
 function careCategoryLabel(category){
+
   return careCategoryKey(category)==="Glass Care"
     ?"Glass Coating":category;
 }
 
 function careRecords35(category){
+
   return sorted(records().filter(r=>
     r.type==="Care" &&
     careCategoryKey(r.category)===
@@ -54,40 +60,51 @@ function careRecords35(category){
 }
 
 function careRoutineFields(r={}){
-  const selected=Array.isArray(r.activities)
-    ?r.activities:[];
 
-  return `<div id="careRoutineFields" hidden>
+  return `
+    <div id="careRoutineFields" hidden>
 
-    <h3>Activities completed</h3>
-    <small>Select all that apply</small>
+      <h3 class="icon-label">
 
-    <div id="careActivityOptions"
-      data-selected="${esc(JSON.stringify(selected))}">
+        ${garageIcon("Check",21)}
+        Activities completed
+
+      </h3>
+
+      <small>Select all that apply</small>
+
+      <div id="careActivityOptions"></div>
+
     </div>
-
-  </div>`;
+  `;
 }
 
-function renderCareActivities(category,selected=[]){
+function renderCareActivities(
+  category,selected=[]
+){
+
   const box=$("careActivityOptions");
+
   if(!box)return;
 
-  const activities=careActivities35[category]||[];
+  const activities=
+    careActivities35[category]||[];
 
   box.innerHTML=activities.map(name=>`
+
     <label style="
       display:flex;
       align-items:center;
-      gap:12px;
-      padding:13px 0;
+      gap:13px;
+      padding:14px 0;
       border-bottom:1px solid var(--border);
       font-size:15px">
 
       <input type="checkbox"
         name="careActivity"
         value="${esc(name)}"
-        ${selected.includes(name)?"checked":""}
+        ${selected.includes(name)
+          ?"checked":""}
         style="
           width:23px;
           height:23px;
@@ -96,13 +113,16 @@ function renderCareActivities(category,selected=[]){
           accent-color:#1766ad">
 
       <span>${esc(name)}</span>
+
     </label>
+
   `).join("");
 
   box.dataset.category=category;
 }
 
 function selectedCareActivities(){
+
   const box=$("careActivityOptions");
 
   if(!box)return [];
@@ -113,6 +133,7 @@ function selectedCareActivities(){
 }
 
 function updateRoutineFields(){
+
   const f=$("recordForm");
   const box=$("careRoutineFields");
   const options=$("careActivityOptions");
@@ -120,52 +141,63 @@ function updateRoutineFields(){
   if(!f||!box||!options)return;
 
   const category=f.elements.category.value;
-  const isRoutine=!!careActivities35[category];
+
+  const isRoutine=
+    !!careActivities35[category];
 
   box.hidden=!isRoutine;
 
   if(isRoutine &&
      options.dataset.category!==category){
 
-    let selected=[];
+    const selected=
+      editing &&
+      editing.category===category &&
+      Array.isArray(editing.activities)
+        ?editing.activities:[];
 
-    if(editing &&
-       editing.category===category &&
-       Array.isArray(editing.activities)){
-      selected=editing.activities;
-    }
-
-    renderCareActivities(category,selected);
+    renderCareActivities(
+      category,selected
+    );
   }
 
-  box.querySelectorAll("input").forEach(input=>{
-    input.disabled=!isRoutine;
-  });
+  box.querySelectorAll("input")
+    .forEach(input=>{
+
+      input.disabled=!isRoutine;
+
+    });
 
   if(!isRoutine)return;
 
-  ["custom","product","parts","months","interval"]
-    .forEach(name=>{
-      const input=f.elements[name];
+  ["custom","product","parts",
+   "months","interval"].forEach(name=>{
 
-      if(input){
-        const label=input.closest("label");
+    const input=f.elements[name];
 
-        if(label)label.hidden=true;
+    if(input){
 
-        input.disabled=true;
-      }
-    });
+      const label=input.closest("label");
+
+      if(label)label.hidden=true;
+
+      input.disabled=true;
+    }
+
+  });
 
   const labour=f.elements.labour;
 
   if(labour){
+
     const label=labour.closest("label");
 
     if(label){
+
       label.hidden=false;
 
       if(label.firstChild){
+
         label.firstChild.textContent=
           "Additional cost (CAD, optional)";
       }
@@ -175,253 +207,515 @@ function updateRoutineFields(){
   }
 }
 
+function careActivityDetails(r){
+
+  if(!Array.isArray(r.activities)||
+     !r.activities.length)return "";
+
+  return `
+
+    <div style="margin:15px 0">
+
+      <strong>Activities completed</strong>
+
+      ${r.activities.map(name=>`
+
+        <div class="premium-line icon-label green">
+
+          ${garageIcon("Check",18)}
+
+          <span>${esc(name)}</span>
+
+        </div>
+
+      `).join("")}
+
+    </div>
+  `;
+}
+
 function careIndividualTracking(category,a){
+
   const activities=careActivities35[category];
 
   if(!activities)return "";
 
-  return `<details class="card">
-    <summary style="cursor:pointer">
-      <strong>Individual activity tracking</strong>
-    </summary>
+  return `
 
-    ${activities.map(name=>{
-      const last=a.find(r=>
-        Array.isArray(r.activities) &&
-        r.activities.includes(name)
-      );
+    <details class="card"
+      style="border:1px solid var(--border)">
 
-      return `<div style="
-        padding:12px 0;
-        border-bottom:1px solid var(--border)">
+      <summary class="premium-row">
 
-        <strong>${esc(name)}</strong>
+        <strong>
+          Individual activity tracking
+        </strong>
 
-        <p><small>
-          ${last?
-            dashboardDate(last.date)+" · "+
-            dashboardElapsed(last.date):
-            "Not logged"}
-        </small></p>
-      </div>`;
-    }).join("")}
-  </details>`;
+        <span class="chevron">
+
+          ${garageIcon("Chevron",18)}
+
+        </span>
+
+      </summary>
+
+      ${activities.map(name=>{
+
+        const last=a.find(r=>
+          Array.isArray(r.activities)&&
+          r.activities.includes(name)
+        );
+
+        return `
+
+          <div class="premium-line">
+
+            <div class="premium-row">
+
+              <strong>${esc(name)}</strong>
+
+              ${last?`
+
+                <span class="status-badge badge-neutral">
+                  ${dashboardElapsed(last.date)}
+                </span>
+
+              `:""}
+
+            </div>
+
+            <p><small>
+
+              ${last?
+                dashboardDate(last.date):
+                "Not logged"}
+
+            </small></p>
+
+          </div>
+        `;
+
+      }).join("")}
+
+    </details>
+  `;
 }
 
-function careActivityDetails(r){
-  if(!Array.isArray(r.activities)||
-     !r.activities.length)return "";
+function careCoatingStatus(category,last){
 
-  return `<div style="margin:15px 0">
-    <strong>Activities completed</strong>
+  if(!last||
+     !["Ceramic Coating","Glass Care"]
+       .includes(careCategoryKey(category))){
 
-    ${r.activities.map(name=>`
-      <p class="green">✓ ${esc(name)}</p>
-    `).join("")}
-  </div>`;
+    return "";
+  }
+
+  const date=last.months
+    ?addMonths(last.date,last.months):"";
+
+  const km=last.interval
+    ?Number(last.km)+Number(last.interval):"";
+
+  return `
+
+    <div style="margin:10px 0">
+
+      ${premiumBadge(date,km)}
+
+      ${date?`
+
+        <p><small>
+
+          Next application:
+          ${dashboardDate(date)}
+
+        </small></p>
+
+      `:""}
+
+      ${km!==""?`
+
+        <p><small>
+
+          At ${Number(km).toLocaleString()} km
+
+        </small></p>
+
+      `:""}
+
+    </div>
+  `;
 }
 
 function careLatestDetails(category,last){
+
   if(!last)return "<p>No records yet.</p>";
 
   if(category==="Car Wash"){
+
     return `
+
       ${last.prewash?`
-        <p>Pre-wash: ${esc(last.prewash)}</p>
+
+        <div class="premium-line">
+
+          <small>Pre-wash product</small>
+
+          <p>${esc(last.prewash)}</p>
+
+        </div>
+
       `:""}
 
       ${last.shampoo?`
-        <p>Shampoo: ${esc(last.shampoo)}</p>
-      `:""}`;
+
+        <div class="premium-line">
+
+          <small>Shampoo used</small>
+
+          <p>${esc(last.shampoo)}</p>
+
+        </div>
+
+      `:""}
+    `;
   }
 
   if(category==="Detailing Products & Accessories"){
+
     const p=last.purchase;
 
     return `
+
       ${p?.retailer?`
+
         <p>${esc(p.retailer)}</p>
+
       `:""}
 
       ${p?.items?`
-        <p>${p.items.length} product entries</p>
-      `:""}`;
+
+        <p><small>
+
+          ${p.items.length} product entries
+
+        </small></p>
+
+      `:""}
+    `;
   }
 
   if(careActivities35[category]){
+
     return careActivityDetails(last);
   }
 
   return `
+
     ${last.product?`
+
       <p>${esc(last.product)}</p>
+
     `:""}
 
-    ${last.months?`
-      <p>Next application:
-        ${dashboardDate(
-          addMonths(last.date,last.months)
-        )}
-      </p>
-    `:""}`;
+    ${careCoatingStatus(category,last)}
+
+  `;
 }
 
 function careHistory35(category,a){
+
   if(!a.length){
-    return "<p>No history recorded yet.</p>";
+
+    return `
+      <p class="muted">
+        No history recorded yet.
+      </p>
+    `;
   }
 
   return a.map(r=>`
+
     <details style="
       margin:12px 0;
       border:1px solid var(--border);
-      border-radius:12px;
-      padding:12px">
+      border-radius:14px;
+      padding:13px">
 
-      <summary style="cursor:pointer">
-        <strong>${dashboardDate(r.date)}</strong>
+      <summary>
+
+        <div class="premium-row">
+
+          <strong>
+
+            ${dashboardDate(r.date)}
+
+          </strong>
+
+          <span class="chevron">
+
+            ${garageIcon("Chevron",18)}
+
+          </span>
+
+        </div>
 
         ${Array.isArray(r.activities)?`
-          · ${r.activities.length} activities
+
+          <p><small>
+
+            ${r.activities.length}
+            activities completed
+
+          </small></p>
+
         `:""}
 
         ${r.purchase?`
-          · ${r.purchase.items?.length||0} products
+
+          <p><small>
+
+            ${r.purchase.items?.length||0}
+            product entries
+
+          </small></p>
+
         `:""}
+
+        ${r.product?`
+
+          <p><small>${esc(r.product)}</small></p>
+
+        `:""}
+
       </summary>
 
       ${recordCard(r)}
+
     </details>
+
   `).join("");
 }
 
 function careTile35(key,label,icon){
+
   const a=careRecords35(key);
   const last=a[0];
 
   const isPurchase=
     key==="Detailing Products & Accessories";
 
-  return `<details class="card"
-    data-caretile="${esc(key)}"
-    ${careExpanded.has(key)?"open":""}>
+  return `
 
-    <summary style="cursor:pointer">
+    <details class="card premium-care-tile"
+      data-caretile="${esc(key)}"
+      ${careExpanded.has(key)?"open":""}>
+
+      <summary>
+
+        <div class="premium-row">
+
+          <div class="icon-label">
+
+            <span style="color:var(--blue)">
+
+              ${garageIcon(icon,26)}
+
+            </span>
+
+            <strong style="font-size:17px">
+
+              ${esc(label)}
+
+            </strong>
+
+          </div>
+
+          <span class="chevron">
+
+            ${garageIcon("Chevron",18)}
+
+          </span>
+
+        </div>
+
+        <div class="premium-row"
+          style="margin-top:10px">
+
+          <small>
+
+            ${last?
+              (isPurchase?"Last purchase: ":
+                "Last completed: ")+
+              dashboardDate(last.date):
+              "No records yet"}
+
+          </small>
+
+          <span class="status-badge badge-neutral">
+
+            ${a.length} ${a.length===1?"record":"records"}
+
+          </span>
+
+        </div>
+
+        ${last?`
+
+          <p><small>
+
+            ${dashboardElapsed(last.date)}
+
+          </small></p>
+
+        `:""}
+
+        ${last&&
+          ["Ceramic Coating","Glass Care"]
+          .includes(key)?`
+
+          ${careCoatingStatus(key,last)}
+
+        `:""}
+
+      </summary>
 
       <div style="
-        display:flex;
-        justify-content:space-between;
-        align-items:center;
-        gap:10px">
+        border-top:1px solid var(--border);
+        margin-top:15px;
+        padding-top:15px">
 
-        <strong style="font-size:17px">
-          ${icon} ${esc(label)}
-        </strong>
+        ${last?`
 
-        <small style="white-space:nowrap">
-          ${a.length} records
-        </small>
-      </div>
+          <h3>
 
-      <p>
-        ${last?
-          (isPurchase?"Last purchase: ":
-            "Last completed: ")+
-          dashboardDate(last.date):
-          "No records yet"}
-      </p>
+            ${isPurchase?
+              "Latest purchase":"Latest routine"}
 
-      ${last?`
-        <small>${dashboardElapsed(last.date)}</small>
-      `:""}
+          </h3>
 
-    </summary>
+          ${careLatestDetails(key,last)}
 
-    <div style="margin-top:18px">
+        `:""}
 
-      ${last?`
-        <h3>${isPurchase?
-          "Latest purchase":"Latest routine"}
+        ${isPurchase?`
+
+          <div class="premium-line premium-row">
+
+            <small>Total recorded purchases</small>
+
+            <strong>
+
+              ${money(expenseTotal(a))}
+
+            </strong>
+
+          </div>
+
+        `:""}
+
+        ${careIndividualTracking(key,a)}
+
+        <h3 style="margin-top:24px">
+
+          ${isPurchase?
+            "Purchase history":"Routine history"}
+
         </h3>
-        ${careLatestDetails(key,last)}
-      `:""}
 
-      ${isPurchase?`
-        <p><strong>Total spent:
-          ${money(expenseTotal(a))}
-        </strong></p>
-      `:""}
+        <label>
 
-      <button type="button"
-        class="primary"
-        data-careadd="${esc(key)}">
-        ${isPurchase?"+ Add purchase":"+ Add record"}
-      </button>
+          Search history
 
-      ${careIndividualTracking(key,a)}
+          <input type="search"
+            data-caresearch="${esc(key)}"
+            placeholder="${isPurchase?
+              "Product, brand or retailer":
+              "Search care records"}">
 
-      <h3>${isPurchase?
-        "Purchase history":"Routine history"}
-      </h3>
+        </label>
 
-      <label>Search history
-        <input type="search"
-          data-caresearch="${esc(key)}"
-          placeholder="${isPurchase?
-            "Product, brand or retailer":
-            "Search care records"}">
-      </label>
+        <div data-carehistory="${esc(key)}">
 
-      <div data-carehistory="${esc(key)}">
-        ${careHistory35(key,a)}
+          ${careHistory35(key,a)}
+
+        </div>
+
       </div>
 
-    </div>
-  </details>`;
+    </details>
+  `;
 }
 
 function carePage35(){
+
   if(!vehicle())return `
+
     <div class="card">
-      Add or restore a vehicle first.
-      <button data-tab="Garage">Open Garage</button>
-    </div>`;
+
+      <h2>Exterior and Interior Care</h2>
+
+      <p>Add or restore a vehicle first.</p>
+
+      <button data-tab="Garage">
+        Open Garage
+      </button>
+
+    </div>
+  `;
 
   return `
-    <h2>Exterior and Interior Care</h2>
 
-    <div class="card">
-      <small>
-        Select a category to view its history
-        or add a new routine.
-      </small>
+    <h1>Exterior &amp; Interior Care</h1>
 
-      <button type="button"
-        class="primary"
-        data-careadd="Car Wash">
-        + Add care record
-      </button>
-    </div>
+    <p class="muted">
 
-    ${careFormVisible||editing?`
+      Cleaning, detailing,
+      protection and product purchases.
+
+    </p>
+
+    <button type="button"
+      class="primary"
+      data-careadd="Car Wash">
+
+      ${garageIcon("Plus",22)}
+
+      Add care record
+
+    </button>
+
+    ${careFormVisible||
+      editing?.type==="Care"?`
+
       <div id="careEditor">
+
         ${recordForm("Care")}
 
         <button type="button"
           class="secondary primary"
           id="closeCareForm">
+
+          ${garageIcon("Close",19)}
+
           Close form
+
         </button>
+
       </div>
+
     `:""}
 
     ${careTiles35.map(([key,label,icon])=>
+
       careTile35(key,label,icon)
+
     ).join("")}
   `;
 }
 
 function prepareCareForm35(){
+
   if(tab!=="Care")return;
 
   const f=$("recordForm");
@@ -434,6 +728,7 @@ function prepareCareForm35(){
 
   if(Array.from(f.elements.category.options)
     .some(o=>o.value===category)){
+
     f.elements.category.value=category;
   }
 
@@ -441,25 +736,36 @@ function prepareCareForm35(){
 }
 
 document.addEventListener("toggle",e=>{
+
   const tile=e.target;
 
-  if(!tile.dataset?.caretile)return;
+  if(!tile.isConnected||
+     !tile.dataset?.caretile)return;
 
   if(tile.open){
+
     careExpanded.add(tile.dataset.caretile);
+
   }else{
+
     careExpanded.delete(tile.dataset.caretile);
+
   }
+
 },true);
 
 document.addEventListener("click",e=>{
+
   const b=e.target.closest("button");
 
   if(!b)return;
 
   if(b.dataset.careadd){
+
+    tab="Care";
     editing=null;
     careFormVisible=true;
+
     careSelectedCategory=b.dataset.careadd;
 
     careExpanded.add(careSelectedCategory);
@@ -473,30 +779,39 @@ document.addEventListener("click",e=>{
   }
 
   if(b.id==="closeCareForm"){
+
     careFormVisible=false;
     editing=null;
+
     render();
   }
+
 });
 
 document.addEventListener("input",e=>{
+
   const input=e.target;
 
   if(!input.dataset.caresearch)return;
 
   const tile=input.closest("[data-caretile]");
+
   const history=tile?.querySelector(
     "[data-carehistory]"
   );
 
   if(!history)return;
 
-  const query=input.value.toLowerCase();
+  const query=input.value
+    .trim().toLowerCase();
 
-  Array.from(history.children).forEach(item=>{
-    item.hidden=!item.textContent
-      .toLowerCase().includes(query);
-  });
+  Array.from(history.children)
+    .forEach(item=>{
+
+      item.hidden=!item.textContent
+        .toLowerCase().includes(query);
+
+    });
 });
 
 // End of care.js
